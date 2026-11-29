@@ -79,6 +79,23 @@ The methods are named after the operations, so the API documentation is the refe
 `GET /users` is `client.Users.List(...)`, `POST /users/upsert` is `client.Users.Upsert(...)`. The
 TypeScript and Python clients use the same names.
 
+## Regions
+
+Clockster runs in two regions, each with its own web application and API host:
+
+| Region | Web application | API host |
+|---|---|---|
+| Global | `app.clockster.com` | `https://api.clockster.com`, the default |
+| UZ | `uz.clockster.com` | `https://api.uz.clockster.com` |
+
+A company lives in one region and works in that region's web application. A token works only in its
+company's region; sent to the other one, it answers 401 `unauthenticated` (`ErrAuthentication`). For
+a company in UZ, set the host:
+
+```go
+client, err := clockster.New(token, clockster.WithBaseURL("https://api.uz.clockster.com"))
+```
+
 ## Absent, null and set
 
 A key that was not asked for is absent, never null. `null` means the value is known to be empty; an
