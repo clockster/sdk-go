@@ -51,9 +51,9 @@ func main() {
 	_, err = client.Users.Upsert(ctx, &clockster.UsersUpsertBody{
 		Users: []clockster.UsersUpsertUser{{
 			ExternalID: clockster.Set("HR-1"),
-			FirstName:  "Aisulu",
-			Role:       clockster.UsersRoleEmployee,
-			LocationID: locations.Data[0].ID,
+			FirstName:  clockster.Set("Aisulu"),
+			Role:       clockster.Set(clockster.UsersRoleEmployee),
+			LocationID: clockster.Set(locations.Data[0].ID),
 		}},
 	})
 	if err != nil {
@@ -113,7 +113,7 @@ keeps whatever is stored, and one written as null clears it. That is what `Opt` 
 ```go
 clockster.UsersUpsertUser{
 	ExternalID:   clockster.Set("HR-1"),
-	FirstName:    "Aisulu",
+	FirstName:    clockster.Set("Aisulu"),
 	PositionID:   clockster.Null[int64](), // clear the position
 	// DepartmentID is not set: not written, and the stored department stays.
 }
@@ -130,9 +130,9 @@ Where a field takes one of a fixed set, the set has a name and a constant per va
 _, err = client.Users.Upsert(ctx, &clockster.UsersUpsertBody{
 	Users: []clockster.UsersUpsertUser{{
 		ExternalID: clockster.Set("HR-1"),
-		FirstName:  "Aisulu",
-		Role:       clockster.UsersRoleEmployee,
-		LocationID: 3,
+		FirstName:  clockster.Set("Aisulu"),
+		Role:       clockster.Set(clockster.UsersRoleEmployee),
+		LocationID: clockster.Set[int64](3),
 	}},
 })
 

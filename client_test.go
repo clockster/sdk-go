@@ -203,9 +203,9 @@ func TestAFieldNobodySetIsNotWritten(t *testing.T) {
 	_, err := client.Users.Upsert(context.Background(), &UsersUpsertBody{
 		Users: []UsersUpsertUser{{
 			ExternalID: Set("HR-1"),
-			FirstName:  "Aisulu",
-			Role:       "employee",
-			LocationID: 3,
+			FirstName:  Set("Aisulu"),
+			Role:       Set("employee"),
+			LocationID: Set[int64](3),
 			PositionID: Null[int64](),
 		}},
 	})

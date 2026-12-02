@@ -10,7 +10,7 @@ import "encoding/json"
 //
 //	clockster.UsersUpsertUser{
 //		ExternalID: clockster.Set("HR-1"),
-//		FirstName:  "Aisulu",
+//		FirstName:  clockster.Set("Aisulu"),
 //		PositionID: clockster.Null[int64](), // clear the position
 //		// DepartmentID is not set: not written, and the stored value stays.
 //	}

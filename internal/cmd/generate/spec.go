@@ -104,6 +104,17 @@ func (s *schema) UnmarshalJSON(data []byte) error {
 		return err
 	}
 
+	// A field says it may be null with a pointer, so a nullable object is the same shape as one
+	// that is never null.
+	if object, ok := canonical.(map[string]any); ok && len(s.types) > 1 && s.nullable() {
+		var kept any = s.concrete()
+		if rest := s.concrete(); len(rest) == 1 {
+			kept = rest[0]
+		}
+
+		object["type"] = kept
+	}
+
 	rewritten, err := json.Marshal(canonical)
 	if err != nil {
 		return err

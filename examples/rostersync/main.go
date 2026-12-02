@@ -184,9 +184,9 @@ func locationsByCode(ctx context.Context, client *clockster.Client, source []map
 func person(row map[string]string, locations map[string]int64) clockster.UsersUpsertUser {
 	held := clockster.UsersUpsertUser{
 		ExternalID: clockster.Set(row["external_id"]),
-		FirstName:  row["first_name"],
-		Role:       "employee",
-		LocationID: locations[row["location_code"]],
+		FirstName:  clockster.Set(row["first_name"]),
+		Role:       clockster.Set("employee"),
+		LocationID: clockster.Set(locations[row["location_code"]]),
 	}
 
 	// Set only where the file has something to say: an empty string is not an absent value, and

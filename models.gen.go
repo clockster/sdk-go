@@ -827,6 +827,7 @@ type DocumentsGetData struct {
 	ExpirationDate   *string                        `json:"expiration_date"`
 	ParentDocumentID *int64                         `json:"parent_document_id"`
 	Signature        DocumentsGetDataSignature      `json:"signature"`
+	RevokedAt        *string                        `json:"revoked_at"`
 	CreatedAt        string                         `json:"created_at"`
 	UpdatedAt        string                         `json:"updated_at"`
 	Attachments      []DocumentsGetDataAttachment   `json:"attachments"`
@@ -973,6 +974,7 @@ type DocumentsListRow struct {
 	ExpirationDate   *string                        `json:"expiration_date"`
 	ParentDocumentID *int64                         `json:"parent_document_id"`
 	Signature        DocumentsListRowSignature      `json:"signature"`
+	RevokedAt        *string                        `json:"revoked_at"`
 	CreatedAt        string                         `json:"created_at"`
 	UpdatedAt        string                         `json:"updated_at"`
 	Attachments      []DocumentsListRowAttachment   `json:"attachments"`
@@ -1432,6 +1434,65 @@ type PayrollSingleAdjustmentsListRowUser struct {
 	ExternalID *string `json:"external_id"`
 }
 
+// PermissionTemplatesGetResponse is part of what GET /company/v3/permission-templates/{id} answers.
+type PermissionTemplatesGetResponse struct {
+	Data PermissionTemplatesGetData `json:"data"`
+}
+
+// PermissionTemplatesGetData is part of what GET /company/v3/permission-templates/{id} answers.
+type PermissionTemplatesGetData struct {
+	ID          int64   `json:"id"`
+	Title       string  `json:"title"`
+	Description *string `json:"description"`
+	Role        *string `json:"role"`
+	IsDefault   bool    `json:"is_default"`
+	CreatedAt   string  `json:"created_at"`
+	UpdatedAt   string  `json:"updated_at"`
+}
+
+// PermissionTemplatesListParams is the query of GET /company/v3/permission-templates.
+type PermissionTemplatesListParams struct {
+	// How many rows one page holds. Defaults to 50.
+	PerPage Opt[int64] `json:"per_page,omitzero"`
+
+	// The `meta.next_cursor` of the previous page. Omit it for the first. A cursor is bound to the
+	// filters it was issued under — change them and start again.
+	Cursor Opt[string] `json:"cursor,omitzero"`
+
+	// Free text over the names the section lists.
+	Search Opt[string] `json:"search,omitzero"`
+
+	// Only rows changed at or after this instant (ISO 8601). The cheap way to sync: ask for what
+	// moved, not for everything.
+	UpdatedSince Opt[string] `json:"updated_since,omitzero"`
+
+	// Relations to load, comma-separated. Anything not named is absent from the answer rather than
+	// null.
+	Include []string `json:"include,omitzero"`
+
+	// Only the templates that give this role.
+	// One of "admin", "employee".
+	Role Opt[string] `json:"role,omitzero"`
+}
+
+// PermissionTemplatesListResponse is part of what GET /company/v3/permission-templates answers.
+type PermissionTemplatesListResponse struct {
+	Data  []PermissionTemplatesListRow `json:"data"`
+	Links PageLinks                    `json:"links"`
+	Meta  PageMeta                     `json:"meta"`
+}
+
+// PermissionTemplatesListRow is part of what GET /company/v3/permission-templates answers.
+type PermissionTemplatesListRow struct {
+	ID          int64   `json:"id"`
+	Title       string  `json:"title"`
+	Description *string `json:"description"`
+	Role        *string `json:"role"`
+	IsDefault   bool    `json:"is_default"`
+	CreatedAt   string  `json:"created_at"`
+	UpdatedAt   string  `json:"updated_at"`
+}
+
 // PositionsDeleteResponse is part of what DELETE /company/v3/positions/{id} answers.
 type PositionsDeleteResponse struct {
 	Data DeleteOutcome `json:"data"`
@@ -1767,34 +1828,34 @@ type TasksGetResponse struct {
 
 // TasksGetData is part of what GET /company/v3/tasks/{id} answers.
 type TasksGetData struct {
-	ID           int64              `json:"id"`
-	ExternalID   *string            `json:"external_id"`
-	Title        string             `json:"title"`
-	Description  *string            `json:"description"`
-	Status       string             `json:"status"`
-	Active       bool               `json:"active"`
-	Priority     int64              `json:"priority"`
-	UserID       int64              `json:"user_id"`
-	AuthorID     int64              `json:"author_id"`
-	CategoryID   *int64             `json:"category_id"`
-	LocationID   *int64             `json:"location_id"`
-	DepartmentID *int64             `json:"department_id"`
-	PositionID   *int64             `json:"position_id"`
-	DueDate      string             `json:"due_date"`
-	TimeStart    string             `json:"time_start"`
-	TimeEnd      string             `json:"time_end"`
-	Timezone     string             `json:"timezone"`
-	KpiPlan      int64              `json:"kpi_plan"`
-	KpiFact      int64              `json:"kpi_fact"`
-	TimeWorked   int64              `json:"time_worked"`
-	StartedAt    *string            `json:"started_at"`
-	FinishedAt   *string            `json:"finished_at"`
-	CreatedAt    string             `json:"created_at"`
-	UpdatedAt    string             `json:"updated_at"`
-	Items        []TasksGetDataItem `json:"items"`
-	Managers     []EmployeeShort    `json:"managers"`
-	User         *EmployeeShort     `json:"user"`
-	Author       *EmployeeShort     `json:"author"`
+	ID           int64               `json:"id"`
+	ExternalID   *string             `json:"external_id"`
+	Title        string              `json:"title"`
+	Description  *string             `json:"description"`
+	Status       string              `json:"status"`
+	Active       bool                `json:"active"`
+	Priority     int64               `json:"priority"`
+	UserID       *int64              `json:"user_id"`
+	AuthorID     *int64              `json:"author_id"`
+	CategoryID   *int64              `json:"category_id"`
+	LocationID   *int64              `json:"location_id"`
+	DepartmentID *int64              `json:"department_id"`
+	PositionID   *int64              `json:"position_id"`
+	DueDate      string              `json:"due_date"`
+	TimeStart    string              `json:"time_start"`
+	TimeEnd      string              `json:"time_end"`
+	Timezone     string              `json:"timezone"`
+	KpiPlan      int64               `json:"kpi_plan"`
+	KpiFact      int64               `json:"kpi_fact"`
+	TimeWorked   int64               `json:"time_worked"`
+	StartedAt    *string             `json:"started_at"`
+	FinishedAt   *string             `json:"finished_at"`
+	CreatedAt    string              `json:"created_at"`
+	UpdatedAt    string              `json:"updated_at"`
+	Items        []TasksGetDataItem  `json:"items"`
+	Managers     []EmployeeShort     `json:"managers"`
+	User         *TasksGetDataUser   `json:"user"`
+	Author       *TasksGetDataAuthor `json:"author"`
 }
 
 // TasksGetDataItem is part of what GET /company/v3/tasks/{id} answers.
@@ -1803,6 +1864,26 @@ type TasksGetDataItem struct {
 	Title       string `json:"title"`
 	Order       int64  `json:"order"`
 	IsCompleted bool   `json:"is_completed"`
+}
+
+// TasksGetDataUser is part of what GET /company/v3/tasks/{id} answers.
+type TasksGetDataUser struct {
+	ID         int64   `json:"id"`
+	ExternalID *string `json:"external_id"`
+	Code       *string `json:"code"`
+	FirstName  string  `json:"first_name"`
+	MiddleName *string `json:"middle_name"`
+	LastName   string  `json:"last_name"`
+}
+
+// TasksGetDataAuthor is part of what GET /company/v3/tasks/{id} answers.
+type TasksGetDataAuthor struct {
+	ID         int64   `json:"id"`
+	ExternalID *string `json:"external_id"`
+	Code       *string `json:"code"`
+	FirstName  string  `json:"first_name"`
+	MiddleName *string `json:"middle_name"`
+	LastName   string  `json:"last_name"`
 }
 
 // TasksListParams is the query of GET /company/v3/tasks.
@@ -1858,34 +1939,34 @@ type TasksListResponse struct {
 
 // TasksListRow is part of what GET /company/v3/tasks answers.
 type TasksListRow struct {
-	ID           int64              `json:"id"`
-	ExternalID   *string            `json:"external_id"`
-	Title        string             `json:"title"`
-	Description  *string            `json:"description"`
-	Status       string             `json:"status"`
-	Active       bool               `json:"active"`
-	Priority     int64              `json:"priority"`
-	UserID       int64              `json:"user_id"`
-	AuthorID     int64              `json:"author_id"`
-	CategoryID   *int64             `json:"category_id"`
-	LocationID   *int64             `json:"location_id"`
-	DepartmentID *int64             `json:"department_id"`
-	PositionID   *int64             `json:"position_id"`
-	DueDate      string             `json:"due_date"`
-	TimeStart    string             `json:"time_start"`
-	TimeEnd      string             `json:"time_end"`
-	Timezone     string             `json:"timezone"`
-	KpiPlan      int64              `json:"kpi_plan"`
-	KpiFact      int64              `json:"kpi_fact"`
-	TimeWorked   int64              `json:"time_worked"`
-	StartedAt    *string            `json:"started_at"`
-	FinishedAt   *string            `json:"finished_at"`
-	CreatedAt    string             `json:"created_at"`
-	UpdatedAt    string             `json:"updated_at"`
-	Items        []TasksListRowItem `json:"items"`
-	Managers     []EmployeeShort    `json:"managers"`
-	User         *EmployeeShort     `json:"user"`
-	Author       *EmployeeShort     `json:"author"`
+	ID           int64               `json:"id"`
+	ExternalID   *string             `json:"external_id"`
+	Title        string              `json:"title"`
+	Description  *string             `json:"description"`
+	Status       string              `json:"status"`
+	Active       bool                `json:"active"`
+	Priority     int64               `json:"priority"`
+	UserID       *int64              `json:"user_id"`
+	AuthorID     *int64              `json:"author_id"`
+	CategoryID   *int64              `json:"category_id"`
+	LocationID   *int64              `json:"location_id"`
+	DepartmentID *int64              `json:"department_id"`
+	PositionID   *int64              `json:"position_id"`
+	DueDate      string              `json:"due_date"`
+	TimeStart    string              `json:"time_start"`
+	TimeEnd      string              `json:"time_end"`
+	Timezone     string              `json:"timezone"`
+	KpiPlan      int64               `json:"kpi_plan"`
+	KpiFact      int64               `json:"kpi_fact"`
+	TimeWorked   int64               `json:"time_worked"`
+	StartedAt    *string             `json:"started_at"`
+	FinishedAt   *string             `json:"finished_at"`
+	CreatedAt    string              `json:"created_at"`
+	UpdatedAt    string              `json:"updated_at"`
+	Items        []TasksListRowItem  `json:"items"`
+	Managers     []EmployeeShort     `json:"managers"`
+	User         *TasksListRowUser   `json:"user"`
+	Author       *TasksListRowAuthor `json:"author"`
 }
 
 // TasksListRowItem is part of what GET /company/v3/tasks answers.
@@ -1894,6 +1975,26 @@ type TasksListRowItem struct {
 	Title       string `json:"title"`
 	Order       int64  `json:"order"`
 	IsCompleted bool   `json:"is_completed"`
+}
+
+// TasksListRowUser is part of what GET /company/v3/tasks answers.
+type TasksListRowUser struct {
+	ID         int64   `json:"id"`
+	ExternalID *string `json:"external_id"`
+	Code       *string `json:"code"`
+	FirstName  string  `json:"first_name"`
+	MiddleName *string `json:"middle_name"`
+	LastName   string  `json:"last_name"`
+}
+
+// TasksListRowAuthor is part of what GET /company/v3/tasks answers.
+type TasksListRowAuthor struct {
+	ID         int64   `json:"id"`
+	ExternalID *string `json:"external_id"`
+	Code       *string `json:"code"`
+	FirstName  string  `json:"first_name"`
+	MiddleName *string `json:"middle_name"`
+	LastName   string  `json:"last_name"`
 }
 
 // TasksListMeta is part of what GET /company/v3/tasks answers.
@@ -2256,8 +2357,8 @@ type UserRequestsGetData struct {
 	Type      string                     `json:"type"`
 	Subtype   *string                    `json:"subtype"`
 	Status    string                     `json:"status"`
-	UserID    int64                      `json:"user_id"`
-	AuthorID  int64                      `json:"author_id"`
+	UserID    *int64                     `json:"user_id"`
+	AuthorID  *int64                     `json:"author_id"`
 	Period    UserRequestsGetDataPeriod  `json:"period"`
 	Comment   *string                    `json:"comment"`
 	Amount    *float64                   `json:"amount"`
@@ -2331,16 +2432,16 @@ type UserRequestsListRow struct {
 	Type      string                      `json:"type"`
 	Subtype   *string                     `json:"subtype"`
 	Status    string                      `json:"status"`
-	UserID    int64                       `json:"user_id"`
-	AuthorID  int64                       `json:"author_id"`
+	UserID    *int64                      `json:"user_id"`
+	AuthorID  *int64                      `json:"author_id"`
 	Period    UserRequestsListRowPeriod   `json:"period"`
 	Comment   *string                     `json:"comment"`
 	Amount    *float64                    `json:"amount"`
 	Currency  *string                     `json:"currency"`
 	CreatedAt string                      `json:"created_at"`
 	UpdatedAt string                      `json:"updated_at"`
-	User      *EmployeeShort              `json:"user"`
-	Author    *EmployeeShort              `json:"author"`
+	User      *UserRequestsListRowUser    `json:"user"`
+	Author    *UserRequestsListRowAuthor  `json:"author"`
 	Content   *UserRequestsListRowContent `json:"content"`
 }
 
@@ -2348,6 +2449,26 @@ type UserRequestsListRow struct {
 type UserRequestsListRowPeriod struct {
 	DateStart *string `json:"date_start"`
 	DateEnd   *string `json:"date_end"`
+}
+
+// UserRequestsListRowUser is part of what GET /company/v3/user-requests answers.
+type UserRequestsListRowUser struct {
+	ID         int64   `json:"id"`
+	ExternalID *string `json:"external_id"`
+	Code       *string `json:"code"`
+	FirstName  string  `json:"first_name"`
+	MiddleName *string `json:"middle_name"`
+	LastName   string  `json:"last_name"`
+}
+
+// UserRequestsListRowAuthor is part of what GET /company/v3/user-requests answers.
+type UserRequestsListRowAuthor struct {
+	ID         int64   `json:"id"`
+	ExternalID *string `json:"external_id"`
+	Code       *string `json:"code"`
+	FirstName  string  `json:"first_name"`
+	MiddleName *string `json:"middle_name"`
+	LastName   string  `json:"last_name"`
 }
 
 // UserRequestsListRowContent is part of what GET /company/v3/user-requests answers.
@@ -2388,7 +2509,8 @@ type UsersDismissResponse struct {
 type UsersGetParams struct {
 	// Relations to load, comma-separated. Anything not named is absent from the answer rather than
 	// null.
-	// One of "location", "locations", "department", "position", "user_filters", "dismissal", "meta".
+	// One of "location", "locations", "department", "position", "user_filters", "dismissal", "meta",
+	// "permission_template", "managed_locations", "managed_departments", "managed_user_filters".
 	Include []string `json:"include,omitzero"`
 }
 
@@ -2399,37 +2521,41 @@ type UsersGetResponse struct {
 
 // UsersGetData is part of what GET /company/v3/users/{id} answers.
 type UsersGetData struct {
-	ID          int64                    `json:"id"`
-	ExternalID  *string                  `json:"external_id"`
-	Code        *string                  `json:"code"`
-	FirstName   string                   `json:"first_name"`
-	MiddleName  *string                  `json:"middle_name"`
-	LastName    string                   `json:"last_name"`
-	Email       string                   `json:"email"`
-	Phone       *string                  `json:"phone"`
-	ExtraPhone  *string                  `json:"extra_phone"`
-	Role        *string                  `json:"role"`
-	Gender      string                   `json:"gender"`
-	NationalID  string                   `json:"national_id"`
-	TaxID       *string                  `json:"tax_id"`
-	InsuranceID *string                  `json:"insurance_id"`
-	Employment  string                   `json:"employment"`
-	Locale      string                   `json:"locale"`
-	Timezone    string                   `json:"timezone"`
-	DateBirth   string                   `json:"date_birth"`
-	DateHire    string                   `json:"date_hire"`
-	DateLeave   *string                  `json:"date_leave"`
-	Photo       *string                  `json:"photo"`
-	CreatedAt   string                   `json:"created_at"`
-	UpdatedAt   string                   `json:"updated_at"`
-	DismissedAt *string                  `json:"dismissed_at"`
-	Location    *UsersGetDataLocation    `json:"location"`
-	Locations   []UsersGetDataLocation   `json:"locations"`
-	Department  *UsersGetDataDepartment  `json:"department"`
-	Position    *UsersGetDataPosition    `json:"position"`
-	UserFilters []UsersGetDataUserFilter `json:"user_filters"`
-	Dismissal   *UsersGetDataDismissal   `json:"dismissal"`
-	Meta        *UsersGetDataMeta        `json:"meta"`
+	ID                 int64                           `json:"id"`
+	ExternalID         *string                         `json:"external_id"`
+	Code               *string                         `json:"code"`
+	FirstName          string                          `json:"first_name"`
+	MiddleName         *string                         `json:"middle_name"`
+	LastName           string                          `json:"last_name"`
+	Email              string                          `json:"email"`
+	Phone              *string                         `json:"phone"`
+	ExtraPhone         *string                         `json:"extra_phone"`
+	Role               *string                         `json:"role"`
+	Gender             string                          `json:"gender"`
+	NationalID         string                          `json:"national_id"`
+	TaxID              *string                         `json:"tax_id"`
+	InsuranceID        *string                         `json:"insurance_id"`
+	Employment         string                          `json:"employment"`
+	Locale             string                          `json:"locale"`
+	Timezone           string                          `json:"timezone"`
+	DateBirth          string                          `json:"date_birth"`
+	DateHire           string                          `json:"date_hire"`
+	DateLeave          *string                         `json:"date_leave"`
+	Photo              *string                         `json:"photo"`
+	CreatedAt          string                          `json:"created_at"`
+	UpdatedAt          string                          `json:"updated_at"`
+	DismissedAt        *string                         `json:"dismissed_at"`
+	Location           *UsersGetDataLocation           `json:"location"`
+	Locations          []UsersGetDataLocation          `json:"locations"`
+	Department         *UsersGetDataDepartment         `json:"department"`
+	Position           *UsersGetDataPosition           `json:"position"`
+	UserFilters        []UsersGetDataUserFilter        `json:"user_filters"`
+	Dismissal          *UsersGetDataDismissal          `json:"dismissal"`
+	Meta               *UsersGetDataMeta               `json:"meta"`
+	PermissionTemplate *UsersGetDataPermissionTemplate `json:"permission_template"`
+	ManagedLocations   []UsersGetDataManagedLocation   `json:"managed_locations"`
+	ManagedDepartments []UsersGetDataManagedDepartment `json:"managed_departments"`
+	ManagedUserFilters []UsersGetDataManagedUserFilter `json:"managed_user_filters"`
 }
 
 // UsersGetDataLocation is part of what GET /company/v3/users/{id} answers.
@@ -2521,6 +2647,51 @@ type UsersGetDataMeta struct {
 	GovSavingsAcc        *string  `json:"gov_savings_acc"`
 }
 
+// UsersGetDataPermissionTemplate is part of what GET /company/v3/users/{id} answers.
+type UsersGetDataPermissionTemplate struct {
+	ID          int64   `json:"id"`
+	Title       string  `json:"title"`
+	Description *string `json:"description"`
+	Role        *string `json:"role"`
+	IsDefault   bool    `json:"is_default"`
+	CreatedAt   string  `json:"created_at"`
+	UpdatedAt   string  `json:"updated_at"`
+}
+
+// UsersGetDataManagedLocation is part of what GET /company/v3/users/{id} answers.
+type UsersGetDataManagedLocation struct {
+	ID          int64    `json:"id"`
+	ExternalID  *string  `json:"external_id"`
+	Code        *string  `json:"code"`
+	Title       string   `json:"title"`
+	Description *string  `json:"description"`
+	Latitude    *float64 `json:"latitude"`
+	Longitude   *float64 `json:"longitude"`
+	Radius      int64    `json:"radius"`
+	CreatedAt   string   `json:"created_at"`
+	UpdatedAt   string   `json:"updated_at"`
+}
+
+// UsersGetDataManagedDepartment is part of what GET /company/v3/users/{id} answers.
+type UsersGetDataManagedDepartment struct {
+	ID          int64   `json:"id"`
+	ExternalID  *string `json:"external_id"`
+	Title       string  `json:"title"`
+	Description *string `json:"description"`
+	CreatedAt   string  `json:"created_at"`
+	UpdatedAt   string  `json:"updated_at"`
+}
+
+// UsersGetDataManagedUserFilter is part of what GET /company/v3/users/{id} answers.
+type UsersGetDataManagedUserFilter struct {
+	ID          int64   `json:"id"`
+	ExternalID  *string `json:"external_id"`
+	Title       string  `json:"title"`
+	Description *string `json:"description"`
+	CreatedAt   string  `json:"created_at"`
+	UpdatedAt   string  `json:"updated_at"`
+}
+
 // UsersListParams is the query of GET /company/v3/users.
 type UsersListParams struct {
 	// How many rows one page holds. Defaults to 50.
@@ -2570,7 +2741,8 @@ type UsersListParams struct {
 
 	// Relations to load, comma-separated. Anything not named is absent from the answer rather than
 	// null.
-	// One of "location", "locations", "department", "position", "user_filters", "dismissal", "meta".
+	// One of "location", "locations", "department", "position", "user_filters", "dismissal", "meta",
+	// "permission_template", "managed_locations", "managed_departments", "managed_user_filters".
 	Include []string `json:"include,omitzero"`
 }
 
@@ -2583,43 +2755,86 @@ type UsersListResponse struct {
 
 // UsersListRow is part of what GET /company/v3/users answers.
 type UsersListRow struct {
-	ID          int64                    `json:"id"`
-	ExternalID  *string                  `json:"external_id"`
-	Code        *string                  `json:"code"`
-	FirstName   string                   `json:"first_name"`
-	MiddleName  *string                  `json:"middle_name"`
-	LastName    string                   `json:"last_name"`
-	Email       string                   `json:"email"`
-	Phone       *string                  `json:"phone"`
-	ExtraPhone  *string                  `json:"extra_phone"`
-	Role        *string                  `json:"role"`
-	Gender      string                   `json:"gender"`
-	NationalID  string                   `json:"national_id"`
-	TaxID       *string                  `json:"tax_id"`
-	InsuranceID *string                  `json:"insurance_id"`
-	Employment  string                   `json:"employment"`
-	Locale      string                   `json:"locale"`
-	Timezone    string                   `json:"timezone"`
-	DateBirth   string                   `json:"date_birth"`
-	DateHire    string                   `json:"date_hire"`
-	DateLeave   *string                  `json:"date_leave"`
-	Photo       *string                  `json:"photo"`
-	CreatedAt   string                   `json:"created_at"`
-	UpdatedAt   string                   `json:"updated_at"`
-	DismissedAt *string                  `json:"dismissed_at"`
-	Dismissal   *UsersListRowDismissal   `json:"dismissal"`
-	Location    *UsersListRowLocation    `json:"location"`
-	Locations   []UsersListRowLocation   `json:"locations"`
-	Department  *UsersListRowDepartment  `json:"department"`
-	Position    *UsersListRowPosition    `json:"position"`
-	UserFilters []UsersListRowUserFilter `json:"user_filters"`
-	Meta        *UsersListRowMeta        `json:"meta"`
+	ID                 int64                           `json:"id"`
+	ExternalID         *string                         `json:"external_id"`
+	Code               *string                         `json:"code"`
+	FirstName          string                          `json:"first_name"`
+	MiddleName         *string                         `json:"middle_name"`
+	LastName           string                          `json:"last_name"`
+	Email              string                          `json:"email"`
+	Phone              *string                         `json:"phone"`
+	ExtraPhone         *string                         `json:"extra_phone"`
+	Role               *string                         `json:"role"`
+	Gender             string                          `json:"gender"`
+	NationalID         string                          `json:"national_id"`
+	TaxID              *string                         `json:"tax_id"`
+	InsuranceID        *string                         `json:"insurance_id"`
+	Employment         string                          `json:"employment"`
+	Locale             string                          `json:"locale"`
+	Timezone           string                          `json:"timezone"`
+	DateBirth          string                          `json:"date_birth"`
+	DateHire           string                          `json:"date_hire"`
+	DateLeave          *string                         `json:"date_leave"`
+	Photo              *string                         `json:"photo"`
+	CreatedAt          string                          `json:"created_at"`
+	UpdatedAt          string                          `json:"updated_at"`
+	DismissedAt        *string                         `json:"dismissed_at"`
+	Dismissal          *UsersListRowDismissal          `json:"dismissal"`
+	Meta               *UsersListRowMeta               `json:"meta"`
+	Location           *UsersListRowLocation           `json:"location"`
+	Locations          []UsersListRowLocation          `json:"locations"`
+	Department         *UsersListRowDepartment         `json:"department"`
+	Position           *UsersListRowPosition           `json:"position"`
+	UserFilters        []UsersListRowUserFilter        `json:"user_filters"`
+	PermissionTemplate *UsersListRowPermissionTemplate `json:"permission_template"`
+	ManagedLocations   []UsersListRowManagedLocation   `json:"managed_locations"`
+	ManagedDepartments []UsersListRowManagedDepartment `json:"managed_departments"`
+	ManagedUserFilters []UsersListRowManagedUserFilter `json:"managed_user_filters"`
 }
 
 // UsersListRowDismissal is part of what GET /company/v3/users answers.
 type UsersListRowDismissal struct {
 	ID    int64  `json:"id"`
 	Title string `json:"title"`
+}
+
+// UsersListRowMeta is part of what GET /company/v3/users answers.
+type UsersListRowMeta struct {
+	BirthPlace           string   `json:"birth_place"`
+	MaritalStatus        string   `json:"marital_status"`
+	Religion             *string  `json:"religion"`
+	BloodType            *string  `json:"blood_type"`
+	Children             *int64   `json:"children"`
+	ContactName          *string  `json:"contact_name"`
+	Relationship         *string  `json:"relationship"`
+	Phone                *string  `json:"phone"`
+	DomicileAddress      *string  `json:"domicile_address"`
+	DomicileCity         *string  `json:"domicile_city"`
+	DomicileProvince     *string  `json:"domicile_province"`
+	DomicileDistrict     *string  `json:"domicile_district"`
+	DomicilePostalCode   *string  `json:"domicile_postal_code"`
+	DocumentAddress      *string  `json:"document_address"`
+	DocumentCity         *string  `json:"document_city"`
+	DocumentProvince     *string  `json:"document_province"`
+	DocumentDistrict     *string  `json:"document_district"`
+	DocumentPostalCode   *string  `json:"document_postal_code"`
+	EducationLevel       *string  `json:"education_level"`
+	EducationInstitution *string  `json:"education_institution"`
+	EducationMajor       *string  `json:"education_major"`
+	GraduationYear       *int64   `json:"graduation_year"`
+	EducationGpa         *float64 `json:"education_gpa"`
+	FullName             *string  `json:"full_name"`
+	AliasName            *string  `json:"alias_name"`
+	LocalName            *string  `json:"local_name"`
+	Nationality          *string  `json:"nationality"`
+	MarriageDate         *string  `json:"marriage_date"`
+	RetireAge            *int64   `json:"retire_age"`
+	RetireDate           *string  `json:"retire_date"`
+	EthnicOrigin         *string  `json:"ethnic_origin"`
+	ContractNumber       *string  `json:"contract_number"`
+	HealthInsuranceID    *string  `json:"health_insurance_id"`
+	GovSavingsID         *string  `json:"gov_savings_id"`
+	GovSavingsAcc        *string  `json:"gov_savings_acc"`
 }
 
 // UsersListRowLocation is part of what GET /company/v3/users answers.
@@ -2666,43 +2881,49 @@ type UsersListRowUserFilter struct {
 	UpdatedAt   string  `json:"updated_at"`
 }
 
-// UsersListRowMeta is part of what GET /company/v3/users answers.
-type UsersListRowMeta struct {
-	BirthPlace           string   `json:"birth_place"`
-	MaritalStatus        string   `json:"marital_status"`
-	Religion             *string  `json:"religion"`
-	BloodType            *string  `json:"blood_type"`
-	Children             *int64   `json:"children"`
-	ContactName          *string  `json:"contact_name"`
-	Relationship         *string  `json:"relationship"`
-	Phone                *string  `json:"phone"`
-	DomicileAddress      *string  `json:"domicile_address"`
-	DomicileCity         *string  `json:"domicile_city"`
-	DomicileProvince     *string  `json:"domicile_province"`
-	DomicileDistrict     *string  `json:"domicile_district"`
-	DomicilePostalCode   *string  `json:"domicile_postal_code"`
-	DocumentAddress      *string  `json:"document_address"`
-	DocumentCity         *string  `json:"document_city"`
-	DocumentProvince     *string  `json:"document_province"`
-	DocumentDistrict     *string  `json:"document_district"`
-	DocumentPostalCode   *string  `json:"document_postal_code"`
-	EducationLevel       *string  `json:"education_level"`
-	EducationInstitution *string  `json:"education_institution"`
-	EducationMajor       *string  `json:"education_major"`
-	GraduationYear       *int64   `json:"graduation_year"`
-	EducationGpa         *float64 `json:"education_gpa"`
-	FullName             *string  `json:"full_name"`
-	AliasName            *string  `json:"alias_name"`
-	LocalName            *string  `json:"local_name"`
-	Nationality          *string  `json:"nationality"`
-	MarriageDate         *string  `json:"marriage_date"`
-	RetireAge            *int64   `json:"retire_age"`
-	RetireDate           *string  `json:"retire_date"`
-	EthnicOrigin         *string  `json:"ethnic_origin"`
-	ContractNumber       *string  `json:"contract_number"`
-	HealthInsuranceID    *string  `json:"health_insurance_id"`
-	GovSavingsID         *string  `json:"gov_savings_id"`
-	GovSavingsAcc        *string  `json:"gov_savings_acc"`
+// UsersListRowPermissionTemplate is part of what GET /company/v3/users answers.
+type UsersListRowPermissionTemplate struct {
+	ID          int64   `json:"id"`
+	Title       string  `json:"title"`
+	Description *string `json:"description"`
+	Role        *string `json:"role"`
+	IsDefault   bool    `json:"is_default"`
+	CreatedAt   string  `json:"created_at"`
+	UpdatedAt   string  `json:"updated_at"`
+}
+
+// UsersListRowManagedLocation is part of what GET /company/v3/users answers.
+type UsersListRowManagedLocation struct {
+	ID          int64    `json:"id"`
+	ExternalID  *string  `json:"external_id"`
+	Code        *string  `json:"code"`
+	Title       string   `json:"title"`
+	Description *string  `json:"description"`
+	Latitude    *float64 `json:"latitude"`
+	Longitude   *float64 `json:"longitude"`
+	Radius      int64    `json:"radius"`
+	CreatedAt   string   `json:"created_at"`
+	UpdatedAt   string   `json:"updated_at"`
+}
+
+// UsersListRowManagedDepartment is part of what GET /company/v3/users answers.
+type UsersListRowManagedDepartment struct {
+	ID          int64   `json:"id"`
+	ExternalID  *string `json:"external_id"`
+	Title       string  `json:"title"`
+	Description *string `json:"description"`
+	CreatedAt   string  `json:"created_at"`
+	UpdatedAt   string  `json:"updated_at"`
+}
+
+// UsersListRowManagedUserFilter is part of what GET /company/v3/users answers.
+type UsersListRowManagedUserFilter struct {
+	ID          int64   `json:"id"`
+	ExternalID  *string `json:"external_id"`
+	Title       string  `json:"title"`
+	Description *string `json:"description"`
+	CreatedAt   string  `json:"created_at"`
+	UpdatedAt   string  `json:"updated_at"`
 }
 
 // UsersUpsertBody is part of what POST /company/v3/users/upsert takes.
@@ -2713,12 +2934,15 @@ type UsersUpsertBody struct {
 
 // UsersUpsertUser is part of what POST /company/v3/users/upsert takes.
 type UsersUpsertUser struct {
-	// Your own key for this row. Send it on every write and the next one updates rather than
-	// duplicates.
+	// Who to update, by the id this API issued. Names somebody already here and never creates.
+	ID Opt[int64] `json:"id,omitzero"`
+
+	// Your own key for the person. Without `id`, whoever holds it is updated, or someone new created
+	// under it; beside `id`, it is given to that person, and null takes theirs off.
 	ExternalID Opt[string] `json:"external_id,omitzero"`
 
-	// Given name. The one field every person must have.
-	FirstName string `json:"first_name"`
+	// Given name. Required on an item that may create someone: every item without `id`.
+	FirstName Opt[string] `json:"first_name,omitzero"`
 
 	// Middle name, where the place they live uses one.
 	MiddleName Opt[string] `json:"middle_name,omitzero"`
@@ -2738,9 +2962,12 @@ type UsersUpsertUser struct {
 	// A second phone number.
 	ExtraPhone Opt[string] `json:"extra_phone,omitzero"`
 
-	// Whether the person administers the company or is an employee in it.
+	// Whether the person administers the company or is an employee in it; someone new is an employee
+	// unless this says otherwise. A role other than the one held, or a new admin, needs
+	// `access:write`, and resets their abilities to the role's own, taking any permission template
+	// off.
 	// One of "admin", "employee".
-	Role string `json:"role"`
+	Role Opt[string] `json:"role,omitzero"`
 
 	// Their gender, as the personnel file records it.
 	// One of "male", "female", "other".
@@ -2781,8 +3008,9 @@ type UsersUpsertUser struct {
 	// Free text about what this person is responsible for.
 	Responsibility Opt[string] `json:"responsibility,omitzero"`
 
-	// The location they are filed under, by id. Required — everybody belongs somewhere.
-	LocationID int64 `json:"location_id"`
+	// The location they are filed under, by id. Required on an item that may create someone —
+	// everybody belongs somewhere.
+	LocationID Opt[int64] `json:"location_id,omitzero"`
 
 	// Every other location they may work at, by id, beside the one they are filed under.
 	Locations []int64 `json:"locations,omitzero"`
@@ -2795,6 +3023,23 @@ type UsersUpsertUser struct {
 
 	// The groupings they belong to, by id.
 	UserFilters []int64 `json:"user_filters,omitzero"`
+
+	// The permission template to give them, by id from `GET /permission-templates`. It sets their
+	// role too, so a `role` beside it must match. Null takes their template off, leaving the role's
+	// own abilities. Needs `access:write`.
+	PermissionTemplateID Opt[int64] `json:"permission_template_id,omitzero"`
+
+	// The locations they manage, by id, replacing those they do; null or an empty list clears them.
+	// Their own location is always among them. Admins only; needs `access:write`.
+	ManagedLocations []int64 `json:"managed_locations,omitzero"`
+
+	// The departments they manage, by id, replacing those they do; null or an empty list clears them.
+	// Admins only; needs `access:write`.
+	ManagedDepartments []int64 `json:"managed_departments,omitzero"`
+
+	// The groupings whose members they manage, by id, replacing those they do; null or an empty list
+	// clears them. Admins only; needs `access:write`.
+	ManagedUserFilters []int64 `json:"managed_user_filters,omitzero"`
 }
 
 // UsersUpsertResponse is part of what POST /company/v3/users/upsert answers.
@@ -2818,7 +3063,10 @@ type WebhooksCreateBody struct {
 	// "location.created", "location.updated", "location.deleted", "department.created",
 	// "department.updated", "department.deleted", "position.created", "position.updated",
 	// "position.deleted", "task.created", "task.completed", "task.approved", "task.rejected",
-	// "task.reopened", "task.deleted".
+	// "task.reopened", "task.deleted", "checklist.created", "checklist.completed",
+	// "checklist.approved", "checklist.rejected", "checklist.deleted", "document.signed",
+	// "document.rejected", "document.revoked", "document.annulled", "payslip.approved",
+	// "payslip.deleted".
 	Events []string `json:"events"`
 
 	// Send deliveries with HTTP basic authentication. Not alongside `auth_token`.
@@ -3013,7 +3261,10 @@ type WebhooksUpdateBody struct {
 	// "location.created", "location.updated", "location.deleted", "department.created",
 	// "department.updated", "department.deleted", "position.created", "position.updated",
 	// "position.deleted", "task.created", "task.completed", "task.approved", "task.rejected",
-	// "task.reopened", "task.deleted".
+	// "task.reopened", "task.deleted", "checklist.created", "checklist.completed",
+	// "checklist.approved", "checklist.rejected", "checklist.deleted", "document.signed",
+	// "document.rejected", "document.revoked", "document.annulled", "payslip.approved",
+	// "payslip.deleted".
 	Events []string `json:"events"`
 
 	// Send deliveries with HTTP basic authentication. Not alongside `auth_token`.
@@ -3112,7 +3363,10 @@ type WebhooksDeliveriesListParams struct {
 	// "location.created", "location.updated", "location.deleted", "department.created",
 	// "department.updated", "department.deleted", "position.created", "position.updated",
 	// "position.deleted", "task.created", "task.completed", "task.approved", "task.rejected",
-	// "task.reopened", "task.deleted".
+	// "task.reopened", "task.deleted", "checklist.created", "checklist.completed",
+	// "checklist.approved", "checklist.rejected", "checklist.deleted", "document.signed",
+	// "document.rejected", "document.revoked", "document.annulled", "payslip.approved",
+	// "payslip.deleted".
 	Events []string `json:"events,omitzero"`
 
 	// Only deliveries that were accepted (`true`) or that were not (`false`).
