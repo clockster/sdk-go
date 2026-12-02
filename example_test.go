@@ -37,9 +37,9 @@ func ExampleNew() {
 	if _, err := client.Users.Upsert(ctx, &clockster.UsersUpsertBody{
 		Users: []clockster.UsersUpsertUser{{
 			ExternalID: clockster.Set("HR-1"),
-			FirstName:  "Aisulu",
-			Role:       "employee",
-			LocationID: locations.Data[0].ID,
+			FirstName:  clockster.Set("Aisulu"),
+			Role:       clockster.Set("employee"),
+			LocationID: clockster.Set(locations.Data[0].ID),
 		}},
 	}); err != nil {
 		log.Fatal(err)
@@ -93,9 +93,9 @@ func ExampleUsers_Upsert() {
 	_, err = client.Users.Upsert(context.Background(), &clockster.UsersUpsertBody{
 		Users: []clockster.UsersUpsertUser{{
 			ExternalID: clockster.Set("HR-1"),
-			FirstName:  "Aisulu",
-			Role:       "employee",
-			LocationID: 3,
+			FirstName:  clockster.Set("Aisulu"),
+			Role:       clockster.Set("employee"),
+			LocationID: clockster.Set[int64](3),
 			// Written as null, which clears the stored position.
 			PositionID: clockster.Null[int64](),
 			// DepartmentID is not set: not written at all, and the stored department stays.
@@ -113,7 +113,7 @@ func ExampleError() {
 	}
 
 	_, err = client.Users.Upsert(context.Background(), &clockster.UsersUpsertBody{
-		Users: []clockster.UsersUpsertUser{{FirstName: "Aisulu"}},
+		Users: []clockster.UsersUpsertUser{{FirstName: clockster.Set("Aisulu")}},
 	})
 
 	var refused *clockster.Error

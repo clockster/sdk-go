@@ -418,6 +418,21 @@ func PayrollSingleAdjustmentsTypeValues() []string {
 	}
 }
 
+// PermissionTemplatesRole is what this field is allowed to be. One of "admin", "employee".
+const (
+	PermissionTemplatesRoleAdmin    = "admin"
+	PermissionTemplatesRoleEmployee = "employee"
+)
+
+// PermissionTemplatesRoleValues is every value of PermissionTemplatesRole, in the order the
+// document names them.
+func PermissionTemplatesRoleValues() []string {
+	return []string{
+		PermissionTemplatesRoleAdmin,
+		PermissionTemplatesRoleEmployee,
+	}
+}
+
 // SchedulesLeaveType is what this field is allowed to be. One of "annual", "unpaid", "sick",
 // "unpaid_sick", "maternity", "paternity", "special", "day_off", "compensatory", "personal",
 // "emergency", "unexcused_absence".
@@ -660,15 +675,20 @@ func UsersGenderValues() []string {
 }
 
 // UsersInclude is what this field is allowed to be. One of "location", "locations", "department",
-// "position", "user_filters", "dismissal", "meta".
+// "position", "user_filters", "dismissal", "meta", "permission_template", "managed_locations",
+// "managed_departments", "managed_user_filters".
 const (
-	UsersIncludeLocation    = "location"
-	UsersIncludeLocations   = "locations"
-	UsersIncludeDepartment  = "department"
-	UsersIncludePosition    = "position"
-	UsersIncludeUserFilters = "user_filters"
-	UsersIncludeDismissal   = "dismissal"
-	UsersIncludeMeta        = "meta"
+	UsersIncludeLocation           = "location"
+	UsersIncludeLocations          = "locations"
+	UsersIncludeDepartment         = "department"
+	UsersIncludePosition           = "position"
+	UsersIncludeUserFilters        = "user_filters"
+	UsersIncludeDismissal          = "dismissal"
+	UsersIncludeMeta               = "meta"
+	UsersIncludePermissionTemplate = "permission_template"
+	UsersIncludeManagedLocations   = "managed_locations"
+	UsersIncludeManagedDepartments = "managed_departments"
+	UsersIncludeManagedUserFilters = "managed_user_filters"
 )
 
 // UsersIncludeValues is every value of UsersInclude, in the order the document names them.
@@ -681,6 +701,10 @@ func UsersIncludeValues() []string {
 		UsersIncludeUserFilters,
 		UsersIncludeDismissal,
 		UsersIncludeMeta,
+		UsersIncludePermissionTemplate,
+		UsersIncludeManagedLocations,
+		UsersIncludeManagedDepartments,
+		UsersIncludeManagedUserFilters,
 	}
 }
 
@@ -762,28 +786,42 @@ func WebhooksDeliveriesIncludeValues() []string {
 // "user.deleted", "user.restored", "user.purged", "location.created", "location.updated",
 // "location.deleted", "department.created", "department.updated", "department.deleted",
 // "position.created", "position.updated", "position.deleted", "task.created", "task.completed",
-// "task.approved", "task.rejected", "task.reopened", "task.deleted".
+// "task.approved", "task.rejected", "task.reopened", "task.deleted", "checklist.created",
+// "checklist.completed", "checklist.approved", "checklist.rejected", "checklist.deleted",
+// "document.signed", "document.rejected", "document.revoked", "document.annulled",
+// "payslip.approved", "payslip.deleted".
 const (
-	WebhooksEventUserCreated       = "user.created"
-	WebhooksEventUserUpdated       = "user.updated"
-	WebhooksEventUserDeleted       = "user.deleted"
-	WebhooksEventUserRestored      = "user.restored"
-	WebhooksEventUserPurged        = "user.purged"
-	WebhooksEventLocationCreated   = "location.created"
-	WebhooksEventLocationUpdated   = "location.updated"
-	WebhooksEventLocationDeleted   = "location.deleted"
-	WebhooksEventDepartmentCreated = "department.created"
-	WebhooksEventDepartmentUpdated = "department.updated"
-	WebhooksEventDepartmentDeleted = "department.deleted"
-	WebhooksEventPositionCreated   = "position.created"
-	WebhooksEventPositionUpdated   = "position.updated"
-	WebhooksEventPositionDeleted   = "position.deleted"
-	WebhooksEventTaskCreated       = "task.created"
-	WebhooksEventTaskCompleted     = "task.completed"
-	WebhooksEventTaskApproved      = "task.approved"
-	WebhooksEventTaskRejected      = "task.rejected"
-	WebhooksEventTaskReopened      = "task.reopened"
-	WebhooksEventTaskDeleted       = "task.deleted"
+	WebhooksEventUserCreated        = "user.created"
+	WebhooksEventUserUpdated        = "user.updated"
+	WebhooksEventUserDeleted        = "user.deleted"
+	WebhooksEventUserRestored       = "user.restored"
+	WebhooksEventUserPurged         = "user.purged"
+	WebhooksEventLocationCreated    = "location.created"
+	WebhooksEventLocationUpdated    = "location.updated"
+	WebhooksEventLocationDeleted    = "location.deleted"
+	WebhooksEventDepartmentCreated  = "department.created"
+	WebhooksEventDepartmentUpdated  = "department.updated"
+	WebhooksEventDepartmentDeleted  = "department.deleted"
+	WebhooksEventPositionCreated    = "position.created"
+	WebhooksEventPositionUpdated    = "position.updated"
+	WebhooksEventPositionDeleted    = "position.deleted"
+	WebhooksEventTaskCreated        = "task.created"
+	WebhooksEventTaskCompleted      = "task.completed"
+	WebhooksEventTaskApproved       = "task.approved"
+	WebhooksEventTaskRejected       = "task.rejected"
+	WebhooksEventTaskReopened       = "task.reopened"
+	WebhooksEventTaskDeleted        = "task.deleted"
+	WebhooksEventChecklistCreated   = "checklist.created"
+	WebhooksEventChecklistCompleted = "checklist.completed"
+	WebhooksEventChecklistApproved  = "checklist.approved"
+	WebhooksEventChecklistRejected  = "checklist.rejected"
+	WebhooksEventChecklistDeleted   = "checklist.deleted"
+	WebhooksEventDocumentSigned     = "document.signed"
+	WebhooksEventDocumentRejected   = "document.rejected"
+	WebhooksEventDocumentRevoked    = "document.revoked"
+	WebhooksEventDocumentAnnulled   = "document.annulled"
+	WebhooksEventPayslipApproved    = "payslip.approved"
+	WebhooksEventPayslipDeleted     = "payslip.deleted"
 )
 
 // WebhooksEventValues is every value of WebhooksEvent, in the order the document names them.
@@ -809,5 +847,16 @@ func WebhooksEventValues() []string {
 		WebhooksEventTaskRejected,
 		WebhooksEventTaskReopened,
 		WebhooksEventTaskDeleted,
+		WebhooksEventChecklistCreated,
+		WebhooksEventChecklistCompleted,
+		WebhooksEventChecklistApproved,
+		WebhooksEventChecklistRejected,
+		WebhooksEventChecklistDeleted,
+		WebhooksEventDocumentSigned,
+		WebhooksEventDocumentRejected,
+		WebhooksEventDocumentRevoked,
+		WebhooksEventDocumentAnnulled,
+		WebhooksEventPayslipApproved,
+		WebhooksEventPayslipDeleted,
 	}
 }

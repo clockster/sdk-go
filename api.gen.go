@@ -44,6 +44,9 @@ type Client struct {
 	// Payroll is `clockster.Payroll`.
 	Payroll *Payroll
 
+	// PermissionTemplates is `clockster.PermissionTemplates`.
+	PermissionTemplates *PermissionTemplates
+
 	// Positions is `clockster.Positions`.
 	Positions *Positions
 
@@ -71,22 +74,23 @@ type Client struct {
 
 func newClient(t *transport) *Client {
 	return &Client{
-		transport:    t,
-		Attendance:   newAttendance(t),
-		Checklists:   newChecklists(t),
-		Departments:  newDepartments(t),
-		Documents:    newDocuments(t),
-		Files:        newFiles(t),
-		Locations:    newLocations(t),
-		Payroll:      newPayroll(t),
-		Positions:    newPositions(t),
-		Schedules:    newSchedules(t),
-		Tasks:        newTasks(t),
-		Timesheets:   newTimesheets(t),
-		UserFilters:  newUserFilters(t),
-		UserRequests: newUserRequests(t),
-		Users:        newUsers(t),
-		Webhooks:     newWebhooks(t),
+		transport:           t,
+		Attendance:          newAttendance(t),
+		Checklists:          newChecklists(t),
+		Departments:         newDepartments(t),
+		Documents:           newDocuments(t),
+		Files:               newFiles(t),
+		Locations:           newLocations(t),
+		Payroll:             newPayroll(t),
+		PermissionTemplates: newPermissionTemplates(t),
+		Positions:           newPositions(t),
+		Schedules:           newSchedules(t),
+		Tasks:               newTasks(t),
+		Timesheets:          newTimesheets(t),
+		UserFilters:         newUserFilters(t),
+		UserRequests:        newUserRequests(t),
+		Users:               newUsers(t),
+		Webhooks:            newWebhooks(t),
 	}
 }
 
@@ -193,6 +197,17 @@ type PayrollSingleAdjustments struct {
 
 func newPayrollSingleAdjustments(t *transport) *PayrollSingleAdjustments {
 	return &PayrollSingleAdjustments{
+		transport: t,
+	}
+}
+
+// PermissionTemplates holds the operations of `clockster.PermissionTemplates`.
+type PermissionTemplates struct {
+	*transport
+}
+
+func newPermissionTemplates(t *transport) *PermissionTemplates {
+	return &PermissionTemplates{
 		transport: t,
 	}
 }
@@ -915,6 +930,11 @@ func (n *Documents) Get(ctx context.Context, id int64, params *DocumentsGetParam
 // document one person refused reads `rejected` even while others are still pending.
 // `completed_at` is set only for `signed`, and is when the last signer signed.
 //
+// **`revoked_at` is when the document stopped counting**: withdrawn before everyone signed,
+// closed with the request it was issued for, replaced by a re-issued order, or annulled by
+// an agreement after it was signed. `signature` keeps describing the signing — a replaced or
+// annulled document can still read `signed` — so check `revoked_at` before relying on one.
+//
 // **Dates are three shapes in one payload.** `start_date`, `end_date` and
 // `expiration_date` are plain `YYYY-MM-DD` — they are date columns and carry no time or
 // zone. `created_at` is an instant with an offset.
@@ -936,7 +956,7 @@ func (n *Documents) Get(ctx context.Context, id int64, params *DocumentsGetParam
 // that writes the row directly keeps its old timestamp, and so does one the back office
 // modifies. Signature progress is the common case of the second — a signature completed
 // through the web app does not move `updated_at`. Re-read with overlap if you depend on
-// catching those.
+// catching those, or subscribe to the `document.*` webhooks instead.
 //
 // Documents the product files for its own machinery are never listed.
 func (n *Documents) List(ctx context.Context, params *DocumentsListParams, opts ...RequestOption) (*DocumentsListResponse, error) {
@@ -1512,6 +1532,107 @@ func (n *PayrollSingleAdjustments) ListAll(ctx context.Context, params *PayrollS
 			page, err := n.List(ctx, &walked, opts...)
 			if err != nil {
 				var none PayrollSingleAdjustmentsListRow
+
+				yield(none, err)
+
+				return
+			}
+
+			for _, row := range page.Data {
+				if !yield(row, nil) {
+					return
+				}
+			}
+
+			cursor := page.Meta.NextCursor
+
+			// A cursor that repeats would page until the process is killed, which is worse than
+			// stopping.
+			if cursor == nil || *cursor == "" || seen[*cursor] {
+				return
+			}
+
+			seen[*cursor] = true
+			walked.Cursor = Set(*cursor)
+		}
+	}
+}
+
+// Get is GET /company/v3/permission-templates/{id}.
+//
+// Read one permission template.
+//
+// One template by id. Another company's id answers `404`.
+func (n *PermissionTemplates) Get(ctx context.Context, id int64, opts ...RequestOption) (*PermissionTemplatesGetResponse, error) {
+	var out PermissionTemplatesGetResponse
+
+	if err := n.do(ctx, request{
+		method: http.MethodGet,
+		path:   fmt.Sprintf("/company/v3/permission-templates/%d", id),
+	}, &out, opts); err != nil {
+		return nil, err
+	}
+
+	return &out, nil
+}
+
+// List is GET /company/v3/permission-templates.
+//
+// List permission templates.
+//
+// The company's permission templates, ordered by id. Each sets a role and what that role
+// may do; `is_default` marks the one a new employee gets. The abilities themselves are
+// not part of this API: pick a template by its title, and see what it allows in the web
+// application.
+func (n *PermissionTemplates) List(ctx context.Context, params *PermissionTemplatesListParams, opts ...RequestOption) (*PermissionTemplatesListResponse, error) {
+	query := url.Values{}
+
+	if params != nil {
+		queryOpt(query, "per_page", params.PerPage)
+		queryOpt(query, "cursor", params.Cursor)
+		queryOpt(query, "search", params.Search)
+		queryOpt(query, "updated_since", params.UpdatedSince)
+		queryList(query, "include", params.Include)
+		queryOpt(query, "role", params.Role)
+	}
+
+	var out PermissionTemplatesListResponse
+
+	if err := n.do(ctx, request{
+		method: http.MethodGet,
+		path:   "/company/v3/permission-templates",
+		query:  query,
+	}, &out, opts); err != nil {
+		return nil, err
+	}
+
+	return &out, nil
+}
+
+// ListAll walks every page of List and answers a row at a time.
+//
+//	for row, err := range clockster.PermissionTemplates.ListAll(ctx, params) {
+//		if err != nil {
+//			return err
+//		}
+//	}
+//
+// A refused page is answered where it was refused, so half a listing is never mistaken for the
+// whole of one. A cursor belongs to the filters it was issued under: change them and walk again.
+func (n *PermissionTemplates) ListAll(ctx context.Context, params *PermissionTemplatesListParams, opts ...RequestOption) iter.Seq2[PermissionTemplatesListRow, error] {
+	return func(yield func(PermissionTemplatesListRow, error) bool) {
+		walked := PermissionTemplatesListParams{}
+
+		if params != nil {
+			walked = *params
+		}
+
+		seen := map[string]bool{}
+
+		for {
+			page, err := n.List(ctx, &walked, opts...)
+			if err != nil {
+				var none PermissionTemplatesListRow
 
 				yield(none, err)
 
@@ -2446,7 +2567,8 @@ func (n *Users) Dismiss(ctx context.Context, body *UsersDismissBody, opts ...Req
 //
 // One employee by our id. Prefer it over `?ids=` when you expect exactly one: someone who
 // is not yours answers `404`, where the listing answers `200` with an empty array, so a
-// status can be branched on without counting.
+// status can be branched on without counting. `permission_template` and the three
+// `managed_*` relations need `access:read`.
 //
 // Reachable for a dismissed person too.
 func (n *Users) Get(ctx context.Context, id int64, params *UsersGetParams, opts ...RequestOption) (*UsersGetResponse, error) {
@@ -2474,7 +2596,9 @@ func (n *Users) Get(ctx context.Context, id int64, params *UsersGetParams, opts 
 // List employees.
 //
 // The roster as we hold it. Every scalar is always present; a relation appears only when
-// `include` names it.
+// `include` names it. `permission_template` and the three `managed_*` relations say what a
+// person may do, and need `access:read`. The same scope read from the other side, the
+// `managers` of a location, department or grouping, needs only `structure:read`.
 //
 // **`status` decides whether the people who left are in the answer** — `active` by
 // default, `dismissed` for only them, `all` for both. A dismissed employee keeps their
@@ -2573,11 +2697,30 @@ func (n *Users) ListAll(ctx context.Context, params *UsersListParams, opts ...Re
 //
 // Create or update employees.
 //
-// The roster, written in batches of up to 100. `external_id` is optional here and behaves
-// as it does everywhere: an item carrying one updates the person it names, an item without
-// one always creates. `first_name`, `role` and `location_id` are the minimum.
+// The roster, written in batches of up to 100. An item names the person it updates by
+// `id`, the one this API issued, or by `external_id`, your own key; an item naming neither
+// always creates. `first_name` and `location_id` are the minimum on an item that may
+// create. Send `id` and `external_id` together to give your key to somebody added in the
+// web application. A dismissed person's `id` is refused: they come back in the application.
 //
-// The field set is what an HR system holds about an employee.
+// The field set is what an HR system holds about an employee, and what they may do.
+//
+// **Access needs its own scope.** `role`, `permission_template_id` and the three
+// `managed_*` lists set what a person may do, so an item changing them needs
+// `access:write` beside `users:write` (`full` covers both, except through the MCP server,
+// which never sets them): any template or managed list sent, a role other than the one
+// held, or a new admin. Sending the role a person already has needs nothing more, so a
+// roster resend keeps working on `users:write`. These fields carry `x-clockster-scope` in
+// this document.
+//
+// Managed scope narrows only an admin whose permission template cannot see every location,
+// department or grouping: they then see the people of what they manage. No managed
+// groupings means no limit by grouping, while no managed locations or departments means
+// nobody to see through them. An admin moved to another location manages it from then on.
+//
+// A demoted admin loses their managed scope. **A request still waiting on them to approve
+// skips their turn** and moves on to the next approver; it is cancelled, and its requester
+// told, only when they were the last approver left to decide.
 //
 // A person created here reaches the turnstiles of their location, and every location's
 // devices are told once for the whole batch rather than once per person.
