@@ -149,6 +149,22 @@ func (s *schema) concrete() []string {
 	return rest
 }
 
+// nonNull is the branches of `oneOf` other than `{type: null}`, and whether it had one: the
+// document's way of saying the value may be null.
+func (s *schema) nonNull() ([]*schema, bool) {
+	branches := make([]*schema, 0, len(s.OneOf))
+
+	for _, branch := range s.OneOf {
+		if branch.Ref == "" && len(branch.types) == 1 && branch.nullable() {
+			continue
+		}
+
+		branches = append(branches, branch)
+	}
+
+	return branches, len(branches) < len(s.OneOf)
+}
+
 func (s *schema) requires(name string) bool {
 	for _, key := range s.Required {
 		if key == name {

@@ -54,6 +54,9 @@ type models struct {
 	// where the shape came from, for the comment above it.
 	scope  string
 	origin string
+
+	// The component being written, so a shape inside it is written up as part of it.
+	component string
 }
 
 func newModels(doc *document, reserved []string) *models {
@@ -101,6 +104,11 @@ func (m *models) componentType(ref string, s side) gotype {
 		return gotype{name: name, kind: kindStruct}
 	}
 
+	if m.taken[name] {
+		fail("%s is a component of the document and already a name in this package. Rename it in the "+
+			"document, or add a rule here.", name)
+	}
+
 	m.components[name] = s
 	// Reserved before the body is built: a component that reaches itself would otherwise recur
 	// forever.
@@ -108,11 +116,11 @@ func (m *models) componentType(ref string, s side) gotype {
 
 	// A component is shared by the operations that use it, so it is not written up as belonging to
 	// whichever of them reached it first.
-	origin := m.origin
-	m.origin = ""
+	origin, within := m.origin, m.component
+	m.origin, m.component = "", name
 
 	m.blocks[name] = m.structSource(name, m.doc.Components.Schemas.get(name), s)
-	m.origin = origin
+	m.origin, m.component = origin, within
 
 	return gotype{name: name, kind: kindStruct}
 }
@@ -127,7 +135,7 @@ func (m *models) typeOf(sch *schema, hint string, s side) gotype {
 	}
 
 	if len(sch.OneOf) > 0 {
-		return m.union(hint, sch, s)
+		return m.oneOf(sch, hint, s)
 	}
 
 	rest := sch.concrete()
@@ -309,13 +317,28 @@ func (m *models) register(hint string, sch *schema, s side) string {
 	return name
 }
 
-func (m *models) union(hint string, sch *schema, s side) gotype {
+// oneOf types a choice of shapes. One shape or null is that shape behind a pointer; null beside
+// several shapes is their union left nil.
+func (m *models) oneOf(sch *schema, hint string, s side) gotype {
+	branches, nullable := sch.nonNull()
+
+	if nullable && len(branches) == 1 {
+		held := m.typeOf(branches[0], hint, s)
+		held.nullable = true
+
+		return held
+	}
+
+	return m.union(hint, sch, branches, s)
+}
+
+func (m *models) union(hint string, sch *schema, branches []*schema, s side) gotype {
 	name := m.unique(hint)
 	m.reserve(name)
 
-	variants := make([]string, 0, len(sch.OneOf))
+	variants := make([]string, 0, len(branches))
 
-	for _, one := range sch.OneOf {
+	for _, one := range branches {
 		variants = append(variants, m.typeOf(one, hint+"Variant", s).name)
 	}
 
@@ -383,7 +406,7 @@ func (m *models) comment(name string, sch *schema, s side) string {
 	}
 
 	if m.origin == "" {
-		return ""
+		return m.componentComment(name, s)
 	}
 
 	if s == sent {
@@ -391,6 +414,21 @@ func (m *models) comment(name string, sch *schema, s side) string {
 	}
 
 	return fmt.Sprintf("// %s is part of what %s answers.\n", name, m.origin)
+}
+
+// componentComment writes up a component, and a shape inside one, by the component rather than by
+// whichever operation reached it first.
+func (m *models) componentComment(name string, s side) string {
+	switch {
+	case m.component == "":
+		return ""
+	case m.component != name:
+		return fmt.Sprintf("// %s is part of %s.\n", name, m.component)
+	case s == sent:
+		return fmt.Sprintf("// %s is a shape the API names: every operation that takes one shares this type.\n", name)
+	}
+
+	return fmt.Sprintf("// %s is a shape the API names: every operation that answers one shares this type.\n", name)
 }
 
 func (m *models) fieldSource(parent, key string, sch *schema, required bool, s side, description string) []string {
@@ -452,8 +490,8 @@ func render(held gotype, required bool, s side) string {
 	return held.name
 }
 
-// childHint is what a nested shape is called: `UsersListResponse` plus `data` is `UsersListData`,
-// minus the noise, and a row of that is `UsersListRow`.
+// childHint is what a nested shape is called: `TimesheetsListResponse` plus `data` is
+// `TimesheetsListData`, minus the noise, and a row of that is `TimesheetsListRow`.
 func childHint(parent, key string) string {
 	for _, suffix := range []string{"Response", "Body", "Params", "Form"} {
 		if strings.HasSuffix(parent, suffix) {

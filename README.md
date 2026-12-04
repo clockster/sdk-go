@@ -266,7 +266,7 @@ point.
 client, err := clockster.New(token,
 	clockster.WithBaseURL("https://demo.clockster.com"), // a demo stand instead of production
 	clockster.WithTimeout(60*time.Second),               // the default is 30 seconds
-	clockster.WithUserAgent("acme-hr/1.4"),              // names your integration in our request log
+	clockster.WithUserAgent("acme-hr/1.4"),              // sent as "acme-hr/1.4 clockster-go/<version>"
 	clockster.WithHTTPClient(retrying),                  // a proxy, a retrying wrapper, a recording one
 )
 ```

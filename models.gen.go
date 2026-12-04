@@ -67,21 +67,22 @@ type AttendanceListResponse struct {
 
 // AttendanceListRow is part of what GET /company/v3/attendance answers.
 type AttendanceListRow struct {
-	ID          int64                         `json:"id"`
-	UserID      int64                         `json:"user_id"`
-	LocationID  *int64                        `json:"location_id"`
-	Datetime    string                        `json:"datetime"`
-	Status      string                        `json:"status"`
-	Source      string                        `json:"source"`
-	Latitude    *float64                      `json:"latitude"`
-	Longitude   *float64                      `json:"longitude"`
-	Address     *string                       `json:"address"`
-	Comment     *string                       `json:"comment"`
-	User        *EmployeeShort                `json:"user"`
-	Location    *AttendanceListRowLocation    `json:"location"`
-	Attachments []AttendanceListRowAttachment `json:"attachments"`
+	ID          int64          `json:"id"`
+	UserID      int64          `json:"user_id"`
+	LocationID  *int64         `json:"location_id"`
+	Datetime    string         `json:"datetime"`
+	Status      string         `json:"status"`
+	Source      string         `json:"source"`
+	Latitude    *float64       `json:"latitude"`
+	Longitude   *float64       `json:"longitude"`
+	Address     *string        `json:"address"`
+	Comment     *string        `json:"comment"`
+	User        *EmployeeShort `json:"user"`
+	Location    *Location      `json:"location"`
+	Attachments []Attachment   `json:"attachments"`
 }
 
+// EmployeeShort is a shape the API names: every operation that answers one shares this type.
 type EmployeeShort struct {
 	ID         int64   `json:"id"`
 	ExternalID *string `json:"external_id"`
@@ -91,22 +92,23 @@ type EmployeeShort struct {
 	LastName   string  `json:"last_name"`
 }
 
-// AttendanceListRowLocation is part of what GET /company/v3/attendance answers.
-type AttendanceListRowLocation struct {
-	ID          int64    `json:"id"`
-	ExternalID  *string  `json:"external_id"`
-	Code        *string  `json:"code"`
-	Title       string   `json:"title"`
-	Description *string  `json:"description"`
-	Latitude    *float64 `json:"latitude"`
-	Longitude   *float64 `json:"longitude"`
-	Radius      int64    `json:"radius"`
-	CreatedAt   string   `json:"created_at"`
-	UpdatedAt   string   `json:"updated_at"`
+// Location is a shape the API names: every operation that answers one shares this type.
+type Location struct {
+	ID          int64           `json:"id"`
+	ExternalID  *string         `json:"external_id"`
+	Code        *string         `json:"code"`
+	Title       string          `json:"title"`
+	Description *string         `json:"description"`
+	Latitude    *float64        `json:"latitude"`
+	Longitude   *float64        `json:"longitude"`
+	Radius      int64           `json:"radius"`
+	CreatedAt   string          `json:"created_at"`
+	UpdatedAt   string          `json:"updated_at"`
+	Managers    []EmployeeShort `json:"managers"`
 }
 
-// AttendanceListRowAttachment is part of what GET /company/v3/attendance answers.
-type AttendanceListRowAttachment struct {
+// Attachment is a shape the API names: every operation that answers one shares this type.
+type Attachment struct {
 	ID          int64   `json:"id"`
 	Name        string  `json:"name"`
 	Description *string `json:"description"`
@@ -115,6 +117,7 @@ type AttendanceListRowAttachment struct {
 	CreatedAt   string  `json:"created_at"`
 }
 
+// PageLinks is a shape the API names: every operation that answers one shares this type.
 type PageLinks struct {
 	First any     `json:"first"`
 	Last  any     `json:"last"`
@@ -122,8 +125,9 @@ type PageLinks struct {
 	Next  *string `json:"next"`
 }
 
+// PageMeta is a shape the API names: every operation that answers one shares this type.
 type PageMeta struct {
-	Path       string  `json:"path"`
+	Path       *string `json:"path"`
 	PerPage    int64   `json:"per_page"`
 	NextCursor *string `json:"next_cursor"`
 	PrevCursor *string `json:"prev_cursor"`
@@ -293,6 +297,7 @@ type ChecklistsCreateResponse struct {
 	Data []UpsertOutcome `json:"data"`
 }
 
+// UpsertOutcome is a shape the API names: every operation that answers one shares this type.
 type UpsertOutcome struct {
 	ExternalID *string `json:"external_id"`
 	ID         int64   `json:"id"`
@@ -304,6 +309,7 @@ type ChecklistsDeleteResponse struct {
 	Data DeleteOutcome `json:"data"`
 }
 
+// DeleteOutcome is a shape the API names: every operation that answers one shares this type.
 type DeleteOutcome struct {
 	ID     int64  `json:"id"`
 	Result string `json:"result"`
@@ -319,53 +325,53 @@ type ChecklistsGetParams struct {
 
 // ChecklistsGetResponse is part of what GET /company/v3/checklists/{id} answers.
 type ChecklistsGetResponse struct {
-	Data ChecklistsGetData `json:"data"`
+	Data Checklist `json:"data"`
 }
 
-// ChecklistsGetData is part of what GET /company/v3/checklists/{id} answers.
-type ChecklistsGetData struct {
-	ID           int64                         `json:"id"`
-	ExternalID   *string                       `json:"external_id"`
-	Title        string                        `json:"title"`
-	Description  *string                       `json:"description"`
-	Type         string                        `json:"type"`
-	Status       string                        `json:"status"`
-	Priority     string                        `json:"priority"`
-	MinScore     *int64                        `json:"min_score"`
-	ScorePercent int64                         `json:"score_percent"`
-	TemplateID   *int64                        `json:"template_id"`
-	AuthorID     *int64                        `json:"author_id"`
-	Locations    []int64                       `json:"locations"`
-	Departments  []int64                       `json:"departments"`
-	Positions    []int64                       `json:"positions"`
-	UserFilters  []int64                       `json:"user_filters"`
-	DateStart    *string                       `json:"date_start"`
-	DateEnd      *string                       `json:"date_end"`
-	TimeStart    *string                       `json:"time_start"`
-	TimeEnd      *string                       `json:"time_end"`
-	Timezone     *string                       `json:"timezone"`
-	TimeNotify   *string                       `json:"time_notify"`
-	ReqApprove   bool                          `json:"req_approve"`
-	ReqNotify    bool                          `json:"req_notify"`
-	Geofence     bool                          `json:"geofence"`
-	Gallery      bool                          `json:"gallery"`
-	IsKeepStatus bool                          `json:"is_keep_status"`
-	TimeWorked   int64                         `json:"time_worked"`
-	StartedAt    *string                       `json:"started_at"`
-	CompletedAt  *string                       `json:"completed_at"`
-	CreatedAt    string                        `json:"created_at"`
-	UpdatedAt    string                        `json:"updated_at"`
-	Items        []ChecklistsGetDataItem       `json:"items"`
-	Managers     []ChecklistsGetDataManager    `json:"managers"`
-	Users        []EmployeeShort               `json:"users"`
-	Issues       []ChecklistsGetDataIssue      `json:"issues"`
-	Comments     []ChecklistsGetDataComment    `json:"comments"`
-	Attachments  []ChecklistsGetDataAttachment `json:"attachments"`
-	Author       *ChecklistsGetDataAuthor      `json:"author"`
+// Checklist is a shape the API names: every operation that answers one shares this type.
+type Checklist struct {
+	ID           int64              `json:"id"`
+	ExternalID   *string            `json:"external_id"`
+	Title        string             `json:"title"`
+	Description  *string            `json:"description"`
+	Type         string             `json:"type"`
+	Status       string             `json:"status"`
+	Priority     string             `json:"priority"`
+	MinScore     *int64             `json:"min_score"`
+	ScorePercent int64              `json:"score_percent"`
+	TemplateID   *int64             `json:"template_id"`
+	AuthorID     *int64             `json:"author_id"`
+	Locations    []int64            `json:"locations"`
+	Departments  []int64            `json:"departments"`
+	Positions    []int64            `json:"positions"`
+	UserFilters  []int64            `json:"user_filters"`
+	DateStart    *string            `json:"date_start"`
+	DateEnd      *string            `json:"date_end"`
+	TimeStart    *string            `json:"time_start"`
+	TimeEnd      *string            `json:"time_end"`
+	Timezone     *string            `json:"timezone"`
+	TimeNotify   *string            `json:"time_notify"`
+	ReqApprove   bool               `json:"req_approve"`
+	ReqNotify    bool               `json:"req_notify"`
+	Geofence     bool               `json:"geofence"`
+	Gallery      bool               `json:"gallery"`
+	IsKeepStatus bool               `json:"is_keep_status"`
+	TimeWorked   int64              `json:"time_worked"`
+	StartedAt    *string            `json:"started_at"`
+	CompletedAt  *string            `json:"completed_at"`
+	CreatedAt    string             `json:"created_at"`
+	UpdatedAt    string             `json:"updated_at"`
+	Items        []ChecklistItem    `json:"items"`
+	Managers     []ChecklistManager `json:"managers"`
+	Users        []EmployeeShort    `json:"users"`
+	Issues       []ChecklistIssue   `json:"issues"`
+	Comments     []ChecklistComment `json:"comments"`
+	Attachments  []Attachment       `json:"attachments"`
+	Author       *EmployeeShort     `json:"author"`
 }
 
-// ChecklistsGetDataItem is part of what GET /company/v3/checklists/{id} answers.
-type ChecklistsGetDataItem struct {
+// ChecklistItem is a shape the API names: every operation that answers one shares this type.
+type ChecklistItem struct {
 	ID         int64   `json:"id"`
 	Section    *string `json:"section"`
 	Title      string  `json:"title"`
@@ -379,41 +385,21 @@ type ChecklistsGetDataItem struct {
 	MaxNumber  *int64  `json:"max_number"`
 
 	// One of boolean, integer, string.
-	Value       any                               `json:"value"`
-	Note        *string                           `json:"note"`
-	Score       int64                             `json:"score"`
-	IsCompleted bool                              `json:"is_completed"`
-	CompletedAt *string                           `json:"completed_at"`
-	User        *ChecklistsGetDataItemUser        `json:"user"`
-	Latitude    *float64                          `json:"latitude"`
-	Longitude   *float64                          `json:"longitude"`
-	HasIssue    bool                              `json:"has_issue"`
-	Issue       *string                           `json:"issue"`
-	Attachments []ChecklistsGetDataItemAttachment `json:"attachments"`
+	Value       any            `json:"value"`
+	Note        *string        `json:"note"`
+	Score       int64          `json:"score"`
+	IsCompleted bool           `json:"is_completed"`
+	CompletedAt *string        `json:"completed_at"`
+	User        *EmployeeShort `json:"user"`
+	Latitude    *float64       `json:"latitude"`
+	Longitude   *float64       `json:"longitude"`
+	HasIssue    bool           `json:"has_issue"`
+	Issue       *string        `json:"issue"`
+	Attachments []Attachment   `json:"attachments"`
 }
 
-// ChecklistsGetDataItemUser is part of what GET /company/v3/checklists/{id} answers.
-type ChecklistsGetDataItemUser struct {
-	ID         int64   `json:"id"`
-	ExternalID *string `json:"external_id"`
-	Code       *string `json:"code"`
-	FirstName  string  `json:"first_name"`
-	MiddleName *string `json:"middle_name"`
-	LastName   string  `json:"last_name"`
-}
-
-// ChecklistsGetDataItemAttachment is part of what GET /company/v3/checklists/{id} answers.
-type ChecklistsGetDataItemAttachment struct {
-	ID          int64   `json:"id"`
-	Name        string  `json:"name"`
-	Description *string `json:"description"`
-	Format      string  `json:"format"`
-	URL         string  `json:"url"`
-	CreatedAt   string  `json:"created_at"`
-}
-
-// ChecklistsGetDataManager is part of what GET /company/v3/checklists/{id} answers.
-type ChecklistsGetDataManager struct {
+// ChecklistManager is a shape the API names: every operation that answers one shares this type.
+type ChecklistManager struct {
 	ID         int64   `json:"id"`
 	ExternalID *string `json:"external_id"`
 	Code       *string `json:"code"`
@@ -424,8 +410,8 @@ type ChecklistsGetDataManager struct {
 	UpdatedAt  string  `json:"updated_at"`
 }
 
-// ChecklistsGetDataIssue is part of what GET /company/v3/checklists/{id} answers.
-type ChecklistsGetDataIssue struct {
+// ChecklistIssue is a shape the API names: every operation that answers one shares this type.
+type ChecklistIssue struct {
 	ID           int64   `json:"id"`
 	ItemID       int64   `json:"item_id"`
 	Stage        string  `json:"stage"`
@@ -442,43 +428,13 @@ type ChecklistsGetDataIssue struct {
 	CreatedAt    string  `json:"created_at"`
 }
 
-// ChecklistsGetDataComment is part of what GET /company/v3/checklists/{id} answers.
-type ChecklistsGetDataComment struct {
-	ID        int64                         `json:"id"`
-	ParentID  *int64                        `json:"parent_id"`
-	User      *ChecklistsGetDataCommentUser `json:"user"`
-	Text      string                        `json:"text"`
-	CreatedAt string                        `json:"created_at"`
-}
-
-// ChecklistsGetDataCommentUser is part of what GET /company/v3/checklists/{id} answers.
-type ChecklistsGetDataCommentUser struct {
-	ID         int64   `json:"id"`
-	ExternalID *string `json:"external_id"`
-	Code       *string `json:"code"`
-	FirstName  string  `json:"first_name"`
-	MiddleName *string `json:"middle_name"`
-	LastName   string  `json:"last_name"`
-}
-
-// ChecklistsGetDataAttachment is part of what GET /company/v3/checklists/{id} answers.
-type ChecklistsGetDataAttachment struct {
-	ID          int64   `json:"id"`
-	Name        string  `json:"name"`
-	Description *string `json:"description"`
-	Format      string  `json:"format"`
-	URL         string  `json:"url"`
-	CreatedAt   string  `json:"created_at"`
-}
-
-// ChecklistsGetDataAuthor is part of what GET /company/v3/checklists/{id} answers.
-type ChecklistsGetDataAuthor struct {
-	ID         int64   `json:"id"`
-	ExternalID *string `json:"external_id"`
-	Code       *string `json:"code"`
-	FirstName  string  `json:"first_name"`
-	MiddleName *string `json:"middle_name"`
-	LastName   string  `json:"last_name"`
+// ChecklistComment is a shape the API names: every operation that answers one shares this type.
+type ChecklistComment struct {
+	ID        int64          `json:"id"`
+	ParentID  *int64         `json:"parent_id"`
+	User      *EmployeeShort `json:"user"`
+	Text      string         `json:"text"`
+	CreatedAt string         `json:"created_at"`
 }
 
 // ChecklistsListParams is the query of GET /company/v3/checklists.
@@ -529,174 +485,8 @@ type ChecklistsListParams struct {
 
 // ChecklistsListResponse is part of what GET /company/v3/checklists answers.
 type ChecklistsListResponse struct {
-	Data []ChecklistsListRow `json:"data"`
-	Meta ChecklistsListMeta  `json:"meta"`
-}
-
-// ChecklistsListRow is part of what GET /company/v3/checklists answers.
-type ChecklistsListRow struct {
-	ID           int64                         `json:"id"`
-	ExternalID   *string                       `json:"external_id"`
-	Title        string                        `json:"title"`
-	Description  *string                       `json:"description"`
-	Type         string                        `json:"type"`
-	Status       string                        `json:"status"`
-	Priority     string                        `json:"priority"`
-	MinScore     *int64                        `json:"min_score"`
-	ScorePercent int64                         `json:"score_percent"`
-	TemplateID   *int64                        `json:"template_id"`
-	AuthorID     *int64                        `json:"author_id"`
-	Locations    []int64                       `json:"locations"`
-	Departments  []int64                       `json:"departments"`
-	Positions    []int64                       `json:"positions"`
-	UserFilters  []int64                       `json:"user_filters"`
-	DateStart    *string                       `json:"date_start"`
-	DateEnd      *string                       `json:"date_end"`
-	TimeStart    *string                       `json:"time_start"`
-	TimeEnd      *string                       `json:"time_end"`
-	Timezone     *string                       `json:"timezone"`
-	TimeNotify   *string                       `json:"time_notify"`
-	ReqApprove   bool                          `json:"req_approve"`
-	ReqNotify    bool                          `json:"req_notify"`
-	Geofence     bool                          `json:"geofence"`
-	Gallery      bool                          `json:"gallery"`
-	IsKeepStatus bool                          `json:"is_keep_status"`
-	TimeWorked   int64                         `json:"time_worked"`
-	StartedAt    *string                       `json:"started_at"`
-	CompletedAt  *string                       `json:"completed_at"`
-	CreatedAt    string                        `json:"created_at"`
-	UpdatedAt    string                        `json:"updated_at"`
-	Items        []ChecklistsListRowItem       `json:"items"`
-	Managers     []ChecklistsListRowManager    `json:"managers"`
-	Users        []EmployeeShort               `json:"users"`
-	Issues       []ChecklistsListRowIssue      `json:"issues"`
-	Comments     []ChecklistsListRowComment    `json:"comments"`
-	Attachments  []ChecklistsListRowAttachment `json:"attachments"`
-	Author       *ChecklistsListRowAuthor      `json:"author"`
-}
-
-// ChecklistsListRowItem is part of what GET /company/v3/checklists answers.
-type ChecklistsListRowItem struct {
-	ID         int64   `json:"id"`
-	Section    *string `json:"section"`
-	Title      string  `json:"title"`
-	Type       string  `json:"type"`
-	IsRequired bool    `json:"is_required"`
-	Photos     int64   `json:"photos"`
-	Geofence   bool    `json:"geofence"`
-	TimeStart  *string `json:"time_start"`
-	TimeEnd    *string `json:"time_end"`
-	MinNumber  *int64  `json:"min_number"`
-	MaxNumber  *int64  `json:"max_number"`
-
-	// One of boolean, integer, string.
-	Value       any                               `json:"value"`
-	Note        *string                           `json:"note"`
-	Score       int64                             `json:"score"`
-	IsCompleted bool                              `json:"is_completed"`
-	CompletedAt *string                           `json:"completed_at"`
-	User        *ChecklistsListRowItemUser        `json:"user"`
-	Latitude    *float64                          `json:"latitude"`
-	Longitude   *float64                          `json:"longitude"`
-	HasIssue    bool                              `json:"has_issue"`
-	Issue       *string                           `json:"issue"`
-	Attachments []ChecklistsListRowItemAttachment `json:"attachments"`
-}
-
-// ChecklistsListRowItemUser is part of what GET /company/v3/checklists answers.
-type ChecklistsListRowItemUser struct {
-	ID         int64   `json:"id"`
-	ExternalID *string `json:"external_id"`
-	Code       *string `json:"code"`
-	FirstName  string  `json:"first_name"`
-	MiddleName *string `json:"middle_name"`
-	LastName   string  `json:"last_name"`
-}
-
-// ChecklistsListRowItemAttachment is part of what GET /company/v3/checklists answers.
-type ChecklistsListRowItemAttachment struct {
-	ID          int64   `json:"id"`
-	Name        string  `json:"name"`
-	Description *string `json:"description"`
-	Format      string  `json:"format"`
-	URL         string  `json:"url"`
-	CreatedAt   string  `json:"created_at"`
-}
-
-// ChecklistsListRowManager is part of what GET /company/v3/checklists answers.
-type ChecklistsListRowManager struct {
-	ID         int64   `json:"id"`
-	ExternalID *string `json:"external_id"`
-	Code       *string `json:"code"`
-	FirstName  string  `json:"first_name"`
-	MiddleName *string `json:"middle_name"`
-	LastName   string  `json:"last_name"`
-	Status     string  `json:"status"`
-	UpdatedAt  string  `json:"updated_at"`
-}
-
-// ChecklistsListRowIssue is part of what GET /company/v3/checklists answers.
-type ChecklistsListRowIssue struct {
-	ID           int64   `json:"id"`
-	ItemID       int64   `json:"item_id"`
-	Stage        string  `json:"stage"`
-	Severity     string  `json:"severity"`
-	Description  *string `json:"description"`
-	ReporterID   *int64  `json:"reporter_id"`
-	AssigneeID   *int64  `json:"assignee_id"`
-	DueDate      *string `json:"due_date"`
-	ResolvedNote *string `json:"resolved_note"`
-	ResolvedAt   *string `json:"resolved_at"`
-	ResolvedBy   *int64  `json:"resolved_by"`
-	VerifiedAt   *string `json:"verified_at"`
-	VerifiedBy   *int64  `json:"verified_by"`
-	CreatedAt    string  `json:"created_at"`
-}
-
-// ChecklistsListRowComment is part of what GET /company/v3/checklists answers.
-type ChecklistsListRowComment struct {
-	ID        int64                         `json:"id"`
-	ParentID  *int64                        `json:"parent_id"`
-	User      *ChecklistsListRowCommentUser `json:"user"`
-	Text      string                        `json:"text"`
-	CreatedAt string                        `json:"created_at"`
-}
-
-// ChecklistsListRowCommentUser is part of what GET /company/v3/checklists answers.
-type ChecklistsListRowCommentUser struct {
-	ID         int64   `json:"id"`
-	ExternalID *string `json:"external_id"`
-	Code       *string `json:"code"`
-	FirstName  string  `json:"first_name"`
-	MiddleName *string `json:"middle_name"`
-	LastName   string  `json:"last_name"`
-}
-
-// ChecklistsListRowAttachment is part of what GET /company/v3/checklists answers.
-type ChecklistsListRowAttachment struct {
-	ID          int64   `json:"id"`
-	Name        string  `json:"name"`
-	Description *string `json:"description"`
-	Format      string  `json:"format"`
-	URL         string  `json:"url"`
-	CreatedAt   string  `json:"created_at"`
-}
-
-// ChecklistsListRowAuthor is part of what GET /company/v3/checklists answers.
-type ChecklistsListRowAuthor struct {
-	ID         int64   `json:"id"`
-	ExternalID *string `json:"external_id"`
-	Code       *string `json:"code"`
-	FirstName  string  `json:"first_name"`
-	MiddleName *string `json:"middle_name"`
-	LastName   string  `json:"last_name"`
-}
-
-// ChecklistsListMeta is part of what GET /company/v3/checklists answers.
-type ChecklistsListMeta struct {
-	PerPage    int64   `json:"per_page"`
-	NextCursor *string `json:"next_cursor"`
-	PrevCursor *string `json:"prev_cursor"`
+	Data []Checklist `json:"data"`
+	Meta PageMeta    `json:"meta"`
 }
 
 // DepartmentsDeleteResponse is part of what DELETE /company/v3/departments/{id} answers.
@@ -714,11 +504,11 @@ type DepartmentsGetParams struct {
 
 // DepartmentsGetResponse is part of what GET /company/v3/departments/{id} answers.
 type DepartmentsGetResponse struct {
-	Data DepartmentsGetData `json:"data"`
+	Data Department `json:"data"`
 }
 
-// DepartmentsGetData is part of what GET /company/v3/departments/{id} answers.
-type DepartmentsGetData struct {
+// Department is a shape the API names: every operation that answers one shares this type.
+type Department struct {
 	ID          int64           `json:"id"`
 	ExternalID  *string         `json:"external_id"`
 	Title       string          `json:"title"`
@@ -752,20 +542,9 @@ type DepartmentsListParams struct {
 
 // DepartmentsListResponse is part of what GET /company/v3/departments answers.
 type DepartmentsListResponse struct {
-	Data  []DepartmentsListRow `json:"data"`
-	Links PageLinks            `json:"links"`
-	Meta  PageMeta             `json:"meta"`
-}
-
-// DepartmentsListRow is part of what GET /company/v3/departments answers.
-type DepartmentsListRow struct {
-	ID          int64           `json:"id"`
-	ExternalID  *string         `json:"external_id"`
-	Title       string          `json:"title"`
-	Description *string         `json:"description"`
-	CreatedAt   string          `json:"created_at"`
-	UpdatedAt   string          `json:"updated_at"`
-	Managers    []EmployeeShort `json:"managers"`
+	Data  []Department `json:"data"`
+	Links PageLinks    `json:"links"`
+	Meta  PageMeta     `json:"meta"`
 }
 
 // DepartmentsUpsertBody is part of what POST /company/v3/departments/upsert takes.
@@ -808,51 +587,41 @@ type DocumentsGetParams struct {
 
 // DocumentsGetResponse is part of what GET /company/v3/documents/{id} answers.
 type DocumentsGetResponse struct {
-	Data DocumentsGetData `json:"data"`
+	Data Document `json:"data"`
 }
 
-// DocumentsGetData is part of what GET /company/v3/documents/{id} answers.
-type DocumentsGetData struct {
-	ID               int64                          `json:"id"`
-	ExternalID       *string                        `json:"external_id"`
-	UserID           int64                          `json:"user_id"`
-	AuthorID         int64                          `json:"author_id"`
-	Party            string                         `json:"party"`
-	Type             string                         `json:"type"`
-	Name             string                         `json:"name"`
-	ContractNumber   *string                        `json:"contract_number"`
-	EmploymentType   *string                        `json:"employment_type"`
-	StartDate        *string                        `json:"start_date"`
-	EndDate          *string                        `json:"end_date"`
-	ExpirationDate   *string                        `json:"expiration_date"`
-	ParentDocumentID *int64                         `json:"parent_document_id"`
-	Signature        DocumentsGetDataSignature      `json:"signature"`
-	RevokedAt        *string                        `json:"revoked_at"`
-	CreatedAt        string                         `json:"created_at"`
-	UpdatedAt        string                         `json:"updated_at"`
-	Attachments      []DocumentsGetDataAttachment   `json:"attachments"`
-	Signers          []DocumentsGetDataSigner       `json:"signers"`
-	LaborContract    *DocumentsGetDataLaborContract `json:"labor_contract"`
+// Document is a shape the API names: every operation that answers one shares this type.
+type Document struct {
+	ID               int64             `json:"id"`
+	ExternalID       *string           `json:"external_id"`
+	UserID           int64             `json:"user_id"`
+	AuthorID         int64             `json:"author_id"`
+	Party            string            `json:"party"`
+	Type             string            `json:"type"`
+	Name             string            `json:"name"`
+	ContractNumber   *string           `json:"contract_number"`
+	EmploymentType   *string           `json:"employment_type"`
+	StartDate        *string           `json:"start_date"`
+	EndDate          *string           `json:"end_date"`
+	ExpirationDate   *string           `json:"expiration_date"`
+	ParentDocumentID *int64            `json:"parent_document_id"`
+	Signature        DocumentSignature `json:"signature"`
+	RevokedAt        *string           `json:"revoked_at"`
+	CreatedAt        string            `json:"created_at"`
+	UpdatedAt        string            `json:"updated_at"`
+	Attachments      []Attachment      `json:"attachments"`
+	Signers          []DocumentSigner  `json:"signers"`
+	LaborContract    *LaborContract    `json:"labor_contract"`
 }
 
-// DocumentsGetDataSignature is part of what GET /company/v3/documents/{id} answers.
-type DocumentsGetDataSignature struct {
+// DocumentSignature is part of Document.
+type DocumentSignature struct {
 	State       string  `json:"state"`
 	CompletedAt *string `json:"completed_at"`
 }
 
-// DocumentsGetDataAttachment is part of what GET /company/v3/documents/{id} answers.
-type DocumentsGetDataAttachment struct {
-	ID          int64   `json:"id"`
-	Name        string  `json:"name"`
-	Description *string `json:"description"`
-	Format      string  `json:"format"`
-	URL         string  `json:"url"`
-	CreatedAt   string  `json:"created_at"`
-}
-
-// DocumentsGetDataSigner is part of what GET /company/v3/documents/{id} answers.
-type DocumentsGetDataSigner struct {
+// DocumentSigner is a shape the API names: every operation that answers one shares this type.
+type DocumentSigner struct {
 	Type      string  `json:"type"`
 	Status    string  `json:"status"`
 	SignedAt  *string `json:"signed_at"`
@@ -861,8 +630,8 @@ type DocumentsGetDataSigner struct {
 	PartyType string  `json:"party_type"`
 }
 
-// DocumentsGetDataLaborContract is part of what GET /company/v3/documents/{id} answers.
-type DocumentsGetDataLaborContract struct {
+// LaborContract is a shape the API names: every operation that answers one shares this type.
+type LaborContract struct {
 	ID                 int64   `json:"id"`
 	ExternalContractID string  `json:"external_contract_id"`
 	IIN                string  `json:"iin"`
@@ -953,73 +722,9 @@ type DocumentsListParams struct {
 
 // DocumentsListResponse is part of what GET /company/v3/documents answers.
 type DocumentsListResponse struct {
-	Data  []DocumentsListRow `json:"data"`
-	Links PageLinks          `json:"links"`
-	Meta  PageMeta           `json:"meta"`
-}
-
-// DocumentsListRow is part of what GET /company/v3/documents answers.
-type DocumentsListRow struct {
-	ID               int64                          `json:"id"`
-	ExternalID       *string                        `json:"external_id"`
-	UserID           int64                          `json:"user_id"`
-	AuthorID         int64                          `json:"author_id"`
-	Party            string                         `json:"party"`
-	Type             string                         `json:"type"`
-	Name             string                         `json:"name"`
-	ContractNumber   *string                        `json:"contract_number"`
-	EmploymentType   *string                        `json:"employment_type"`
-	StartDate        *string                        `json:"start_date"`
-	EndDate          *string                        `json:"end_date"`
-	ExpirationDate   *string                        `json:"expiration_date"`
-	ParentDocumentID *int64                         `json:"parent_document_id"`
-	Signature        DocumentsListRowSignature      `json:"signature"`
-	RevokedAt        *string                        `json:"revoked_at"`
-	CreatedAt        string                         `json:"created_at"`
-	UpdatedAt        string                         `json:"updated_at"`
-	Attachments      []DocumentsListRowAttachment   `json:"attachments"`
-	Signers          []DocumentsListRowSigner       `json:"signers"`
-	LaborContract    *DocumentsListRowLaborContract `json:"labor_contract"`
-}
-
-// DocumentsListRowSignature is part of what GET /company/v3/documents answers.
-type DocumentsListRowSignature struct {
-	State       string  `json:"state"`
-	CompletedAt *string `json:"completed_at"`
-}
-
-// DocumentsListRowAttachment is part of what GET /company/v3/documents answers.
-type DocumentsListRowAttachment struct {
-	ID          int64   `json:"id"`
-	Name        string  `json:"name"`
-	Description *string `json:"description"`
-	Format      string  `json:"format"`
-	URL         string  `json:"url"`
-	CreatedAt   string  `json:"created_at"`
-}
-
-// DocumentsListRowSigner is part of what GET /company/v3/documents answers.
-type DocumentsListRowSigner struct {
-	Type      string  `json:"type"`
-	Status    string  `json:"status"`
-	SignedAt  *string `json:"signed_at"`
-	SignedVia *string `json:"signed_via"`
-	PartyID   int64   `json:"party_id"`
-	PartyType string  `json:"party_type"`
-}
-
-// DocumentsListRowLaborContract is part of what GET /company/v3/documents answers.
-type DocumentsListRowLaborContract struct {
-	ID                 int64   `json:"id"`
-	ExternalContractID string  `json:"external_contract_id"`
-	IIN                string  `json:"iin"`
-	ContractNumber     *string `json:"contract_number"`
-	ContractDate       *string `json:"contract_date"`
-	BeginDate          *string `json:"begin_date"`
-	EndDate            *string `json:"end_date"`
-	TerminationDate    *string `json:"termination_date"`
-	EstablishedPost    string  `json:"established_post"`
-	HasContractFile    bool    `json:"has_contract_file"`
+	Data  []Document `json:"data"`
+	Links PageLinks  `json:"links"`
+	Meta  PageMeta   `json:"meta"`
 }
 
 // DocumentsUpsertBody is part of what POST /company/v3/documents/upsert takes.
@@ -1126,22 +831,7 @@ type LocationsGetParams struct {
 
 // LocationsGetResponse is part of what GET /company/v3/locations/{id} answers.
 type LocationsGetResponse struct {
-	Data LocationsGetData `json:"data"`
-}
-
-// LocationsGetData is part of what GET /company/v3/locations/{id} answers.
-type LocationsGetData struct {
-	ID          int64           `json:"id"`
-	ExternalID  *string         `json:"external_id"`
-	Code        *string         `json:"code"`
-	Title       string          `json:"title"`
-	Description *string         `json:"description"`
-	Latitude    *float64        `json:"latitude"`
-	Longitude   *float64        `json:"longitude"`
-	Radius      int64           `json:"radius"`
-	CreatedAt   string          `json:"created_at"`
-	UpdatedAt   string          `json:"updated_at"`
-	Managers    []EmployeeShort `json:"managers"`
+	Data Location `json:"data"`
 }
 
 // LocationsListParams is the query of GET /company/v3/locations.
@@ -1171,24 +861,9 @@ type LocationsListParams struct {
 
 // LocationsListResponse is part of what GET /company/v3/locations answers.
 type LocationsListResponse struct {
-	Data  []LocationsListRow `json:"data"`
-	Links PageLinks          `json:"links"`
-	Meta  PageMeta           `json:"meta"`
-}
-
-// LocationsListRow is part of what GET /company/v3/locations answers.
-type LocationsListRow struct {
-	ID          int64           `json:"id"`
-	ExternalID  *string         `json:"external_id"`
-	Code        *string         `json:"code"`
-	Title       string          `json:"title"`
-	Description *string         `json:"description"`
-	Latitude    *float64        `json:"latitude"`
-	Longitude   *float64        `json:"longitude"`
-	Radius      int64           `json:"radius"`
-	CreatedAt   string          `json:"created_at"`
-	UpdatedAt   string          `json:"updated_at"`
-	Managers    []EmployeeShort `json:"managers"`
+	Data  []Location `json:"data"`
+	Links PageLinks  `json:"links"`
+	Meta  PageMeta   `json:"meta"`
 }
 
 // LocationsUpsertBody is part of what POST /company/v3/locations/upsert takes.
@@ -1256,25 +931,25 @@ type PayrollPayslipsListParams struct {
 // PayrollPayslipsListResponse is part of what GET /company/v3/payroll/payslips answers.
 type PayrollPayslipsListResponse struct {
 	Data []PayrollPayslipsListRow `json:"data"`
-	Meta PayrollPayslipsListMeta  `json:"meta"`
+	Meta PageMeta                 `json:"meta"`
 }
 
 // PayrollPayslipsListRow is part of what GET /company/v3/payroll/payslips answers.
 type PayrollPayslipsListRow struct {
-	ID         int64                             `json:"id"`
-	User       PayrollPayslipsListRowUser        `json:"user"`
-	AuthorID   int64                             `json:"author_id"`
-	Period     PayrollPayslipsListRowPeriod      `json:"period"`
-	Status     string                            `json:"status"`
-	Currency   *string                           `json:"currency"`
-	TakeHome   float64                           `json:"take_home"`
-	Ctc        int64                             `json:"ctc"`
-	Salary     PayrollPayslipsListRowSalary      `json:"salary"`
-	Additions  []PayrollPayslipsListRowAddition  `json:"additions"`
-	Deductions []PayrollPayslipsListRowDeduction `json:"deductions"`
-	Allowances []PayrollPayslipsListRowAllowance `json:"allowances"`
-	LoanRepaid int64                             `json:"loan_repaid"`
-	UpdatedAt  string                            `json:"updated_at"`
+	ID         int64                        `json:"id"`
+	User       PayrollPayslipsListRowUser   `json:"user"`
+	AuthorID   int64                        `json:"author_id"`
+	Period     PayrollPayslipsListRowPeriod `json:"period"`
+	Status     string                       `json:"status"`
+	Currency   *string                      `json:"currency"`
+	TakeHome   float64                      `json:"take_home"`
+	Ctc        float64                      `json:"ctc"`
+	Salary     PayrollPayslipsListRowSalary `json:"salary"`
+	Additions  []PayslipLine                `json:"additions"`
+	Deductions []PayslipLine                `json:"deductions"`
+	Allowances []PayslipLine                `json:"allowances"`
+	LoanRepaid float64                      `json:"loan_repaid"`
+	UpdatedAt  string                       `json:"updated_at"`
 }
 
 // PayrollPayslipsListRowUser is part of what GET /company/v3/payroll/payslips answers.
@@ -1298,38 +973,13 @@ type PayrollPayslipsListRowSalary struct {
 	WorkedDays *int64   `json:"worked_days"`
 }
 
-// PayrollPayslipsListRowAddition is part of what GET /company/v3/payroll/payslips answers.
-type PayrollPayslipsListRowAddition struct {
-	Title   string  `json:"title"`
-	Type    string  `json:"type"`
-	Value   int64   `json:"value"`
-	PreTax  bool    `json:"pre_tax"`
-	Comment *string `json:"comment"`
-}
-
-// PayrollPayslipsListRowDeduction is part of what GET /company/v3/payroll/payslips answers.
-type PayrollPayslipsListRowDeduction struct {
+// PayslipLine is a shape the API names: every operation that answers one shares this type.
+type PayslipLine struct {
 	Title   string  `json:"title"`
 	Type    string  `json:"type"`
 	Value   float64 `json:"value"`
 	PreTax  bool    `json:"pre_tax"`
 	Comment *string `json:"comment"`
-}
-
-// PayrollPayslipsListRowAllowance is part of what GET /company/v3/payroll/payslips answers.
-type PayrollPayslipsListRowAllowance struct {
-	Title   string  `json:"title"`
-	Type    string  `json:"type"`
-	Value   int64   `json:"value"`
-	PreTax  bool    `json:"pre_tax"`
-	Comment *string `json:"comment"`
-}
-
-// PayrollPayslipsListMeta is part of what GET /company/v3/payroll/payslips answers.
-type PayrollPayslipsListMeta struct {
-	PerPage    int64   `json:"per_page"`
-	NextCursor *string `json:"next_cursor"`
-	PrevCursor *string `json:"prev_cursor"`
 }
 
 // PayrollSingleAdjustmentsCreateBody is part of what POST /company/v3/payroll/single-adjustments takes.
@@ -1361,22 +1011,22 @@ type PayrollSingleAdjustmentsCreateAdjustment struct {
 
 // PayrollSingleAdjustmentsCreateResponse is part of what POST /company/v3/payroll/single-adjustments answers.
 type PayrollSingleAdjustmentsCreateResponse struct {
-	Data []PayrollSingleAdjustmentsCreateRow `json:"data"`
+	Data []SingleAdjustment `json:"data"`
 }
 
-// PayrollSingleAdjustmentsCreateRow is part of what POST /company/v3/payroll/single-adjustments answers.
-type PayrollSingleAdjustmentsCreateRow struct {
-	ID        int64                                 `json:"id"`
-	User      PayrollSingleAdjustmentsCreateRowUser `json:"user"`
-	Type      string                                `json:"type"`
-	Title     *string                               `json:"title"`
-	Amount    *float64                              `json:"amount"`
-	Date      string                                `json:"date"`
-	CreatedAt string                                `json:"created_at"`
+// SingleAdjustment is a shape the API names: every operation that answers one shares this type.
+type SingleAdjustment struct {
+	ID        int64                `json:"id"`
+	User      SingleAdjustmentUser `json:"user"`
+	Type      string               `json:"type"`
+	Title     *string              `json:"title"`
+	Amount    *float64             `json:"amount"`
+	Date      string               `json:"date"`
+	CreatedAt string               `json:"created_at"`
 }
 
-// PayrollSingleAdjustmentsCreateRowUser is part of what POST /company/v3/payroll/single-adjustments answers.
-type PayrollSingleAdjustmentsCreateRowUser struct {
+// SingleAdjustmentUser is part of SingleAdjustment.
+type SingleAdjustmentUser struct {
 	ID         int64   `json:"id"`
 	ExternalID *string `json:"external_id"`
 }
@@ -1412,35 +1062,18 @@ type PayrollSingleAdjustmentsListParams struct {
 
 // PayrollSingleAdjustmentsListResponse is part of what GET /company/v3/payroll/single-adjustments answers.
 type PayrollSingleAdjustmentsListResponse struct {
-	Data  []PayrollSingleAdjustmentsListRow `json:"data"`
-	Links PageLinks                         `json:"links"`
-	Meta  PageMeta                          `json:"meta"`
-}
-
-// PayrollSingleAdjustmentsListRow is part of what GET /company/v3/payroll/single-adjustments answers.
-type PayrollSingleAdjustmentsListRow struct {
-	ID        int64                               `json:"id"`
-	User      PayrollSingleAdjustmentsListRowUser `json:"user"`
-	Type      string                              `json:"type"`
-	Title     *string                             `json:"title"`
-	Amount    *float64                            `json:"amount"`
-	Date      string                              `json:"date"`
-	CreatedAt string                              `json:"created_at"`
-}
-
-// PayrollSingleAdjustmentsListRowUser is part of what GET /company/v3/payroll/single-adjustments answers.
-type PayrollSingleAdjustmentsListRowUser struct {
-	ID         int64   `json:"id"`
-	ExternalID *string `json:"external_id"`
+	Data  []SingleAdjustment `json:"data"`
+	Links PageLinks          `json:"links"`
+	Meta  PageMeta           `json:"meta"`
 }
 
 // PermissionTemplatesGetResponse is part of what GET /company/v3/permission-templates/{id} answers.
 type PermissionTemplatesGetResponse struct {
-	Data PermissionTemplatesGetData `json:"data"`
+	Data PermissionTemplate `json:"data"`
 }
 
-// PermissionTemplatesGetData is part of what GET /company/v3/permission-templates/{id} answers.
-type PermissionTemplatesGetData struct {
+// PermissionTemplate is a shape the API names: every operation that answers one shares this type.
+type PermissionTemplate struct {
 	ID          int64   `json:"id"`
 	Title       string  `json:"title"`
 	Description *string `json:"description"`
@@ -1477,20 +1110,9 @@ type PermissionTemplatesListParams struct {
 
 // PermissionTemplatesListResponse is part of what GET /company/v3/permission-templates answers.
 type PermissionTemplatesListResponse struct {
-	Data  []PermissionTemplatesListRow `json:"data"`
-	Links PageLinks                    `json:"links"`
-	Meta  PageMeta                     `json:"meta"`
-}
-
-// PermissionTemplatesListRow is part of what GET /company/v3/permission-templates answers.
-type PermissionTemplatesListRow struct {
-	ID          int64   `json:"id"`
-	Title       string  `json:"title"`
-	Description *string `json:"description"`
-	Role        *string `json:"role"`
-	IsDefault   bool    `json:"is_default"`
-	CreatedAt   string  `json:"created_at"`
-	UpdatedAt   string  `json:"updated_at"`
+	Data  []PermissionTemplate `json:"data"`
+	Links PageLinks            `json:"links"`
+	Meta  PageMeta             `json:"meta"`
 }
 
 // PositionsDeleteResponse is part of what DELETE /company/v3/positions/{id} answers.
@@ -1507,11 +1129,11 @@ type PositionsGetParams struct {
 
 // PositionsGetResponse is part of what GET /company/v3/positions/{id} answers.
 type PositionsGetResponse struct {
-	Data PositionsGetData `json:"data"`
+	Data Position `json:"data"`
 }
 
-// PositionsGetData is part of what GET /company/v3/positions/{id} answers.
-type PositionsGetData struct {
+// Position is a shape the API names: every operation that answers one shares this type.
+type Position struct {
 	ID          int64   `json:"id"`
 	ExternalID  *string `json:"external_id"`
 	Title       string  `json:"title"`
@@ -1543,19 +1165,9 @@ type PositionsListParams struct {
 
 // PositionsListResponse is part of what GET /company/v3/positions answers.
 type PositionsListResponse struct {
-	Data  []PositionsListRow `json:"data"`
-	Links PageLinks          `json:"links"`
-	Meta  PageMeta           `json:"meta"`
-}
-
-// PositionsListRow is part of what GET /company/v3/positions answers.
-type PositionsListRow struct {
-	ID          int64   `json:"id"`
-	ExternalID  *string `json:"external_id"`
-	Title       string  `json:"title"`
-	Description *string `json:"description"`
-	CreatedAt   string  `json:"created_at"`
-	UpdatedAt   string  `json:"updated_at"`
+	Data  []Position `json:"data"`
+	Links PageLinks  `json:"links"`
+	Meta  PageMeta   `json:"meta"`
 }
 
 // PositionsUpsertBody is part of what POST /company/v3/positions/upsert takes.
@@ -1601,6 +1213,7 @@ func (WorkSchedule) isSchedulesCreateSchedule()  {}
 func (FreeSchedule) isSchedulesCreateSchedule()  {}
 func (LeaveSchedule) isSchedulesCreateSchedule() {}
 
+// WorkSchedule is a shape the API names: every operation that takes one shares this type.
 type WorkSchedule struct {
 	// Which kind of day this is, and with it what else the item requires.
 	// One of "work", "free", "leave".
@@ -1645,6 +1258,7 @@ type WorkSchedule struct {
 	Shifts []WorkScheduleShift `json:"shifts,omitzero"`
 }
 
+// WorkScheduleShift is part of WorkSchedule.
 type WorkScheduleShift struct {
 	// When it starts, as a clock time `HH:MM:SS`, read in the offset beside it.
 	Start string `json:"start"`
@@ -1662,6 +1276,7 @@ type WorkScheduleShift struct {
 	PositionID Opt[int64] `json:"position_id,omitzero"`
 }
 
+// FreeSchedule is a shape the API names: every operation that takes one shares this type.
 type FreeSchedule struct {
 	// Which kind of day this is, and with it what else the item requires.
 	// One of "work", "free", "leave".
@@ -1696,6 +1311,7 @@ type FreeSchedule struct {
 	TimePlanned Opt[int64] `json:"time_planned,omitzero"`
 }
 
+// LeaveSchedule is a shape the API names: every operation that takes one shares this type.
 type LeaveSchedule struct {
 	// Which kind of day this is, and with it what else the item requires.
 	// One of "work", "free", "leave".
@@ -1724,32 +1340,32 @@ type LeaveSchedule struct {
 
 // SchedulesCreateResponse is part of what POST /company/v3/schedules answers.
 type SchedulesCreateResponse struct {
-	Data []SchedulesCreateRow `json:"data"`
+	Data []Schedule `json:"data"`
 }
 
-// SchedulesCreateRow is part of what POST /company/v3/schedules answers.
-type SchedulesCreateRow struct {
-	ID           int64                     `json:"id"`
-	Type         string                    `json:"type"`
-	LeaveType    *string                   `json:"leave_type"`
-	IsSplit      bool                      `json:"is_split"`
-	Dates        []string                  `json:"dates"`
-	Timezone     *string                   `json:"timezone"`
-	Start        *string                   `json:"start"`
-	End          *string                   `json:"end"`
-	TimePlanned  int64                     `json:"time_planned"`
-	BreakTime    int64                     `json:"break_time"`
-	GraceStart   int64                     `json:"grace_start"`
-	GraceEnd     int64                     `json:"grace_end"`
-	LocationID   *int64                    `json:"location_id"`
-	DepartmentID *int64                    `json:"department_id"`
-	PositionID   *int64                    `json:"position_id"`
-	Shifts       []SchedulesCreateRowShift `json:"shifts"`
-	Users        []SchedulesCreateRowUser  `json:"users"`
+// Schedule is a shape the API names: every operation that answers one shares this type.
+type Schedule struct {
+	ID           int64           `json:"id"`
+	Type         string          `json:"type"`
+	LeaveType    *string         `json:"leave_type"`
+	IsSplit      bool            `json:"is_split"`
+	Dates        []string        `json:"dates"`
+	Timezone     *string         `json:"timezone"`
+	Start        *string         `json:"start"`
+	End          *string         `json:"end"`
+	TimePlanned  int64           `json:"time_planned"`
+	BreakTime    int64           `json:"break_time"`
+	GraceStart   int64           `json:"grace_start"`
+	GraceEnd     int64           `json:"grace_end"`
+	LocationID   *int64          `json:"location_id"`
+	DepartmentID *int64          `json:"department_id"`
+	PositionID   *int64          `json:"position_id"`
+	Shifts       []ScheduleShift `json:"shifts"`
+	Users        []ScheduleUser  `json:"users"`
 }
 
-// SchedulesCreateRowShift is part of what POST /company/v3/schedules answers.
-type SchedulesCreateRowShift struct {
+// ScheduleShift is a shape the API names: every operation that answers one shares this type.
+type ScheduleShift struct {
 	ID           int64  `json:"id"`
 	Start        string `json:"start"`
 	End          string `json:"end"`
@@ -1759,8 +1375,8 @@ type SchedulesCreateRowShift struct {
 	PositionID   *int64 `json:"position_id"`
 }
 
-// SchedulesCreateRowUser is part of what POST /company/v3/schedules answers.
-type SchedulesCreateRowUser struct {
+// ScheduleUser is part of Schedule.
+type ScheduleUser struct {
 	ID         int64   `json:"id"`
 	ExternalID *string `json:"external_id"`
 }
@@ -1772,45 +1388,7 @@ type SchedulesDeleteResponse struct {
 
 // SchedulesGetResponse is part of what GET /company/v3/schedules/{id} answers.
 type SchedulesGetResponse struct {
-	Data SchedulesGetData `json:"data"`
-}
-
-// SchedulesGetData is part of what GET /company/v3/schedules/{id} answers.
-type SchedulesGetData struct {
-	ID           int64                   `json:"id"`
-	Type         string                  `json:"type"`
-	LeaveType    *string                 `json:"leave_type"`
-	IsSplit      bool                    `json:"is_split"`
-	Dates        []string                `json:"dates"`
-	Timezone     string                  `json:"timezone"`
-	Start        string                  `json:"start"`
-	End          string                  `json:"end"`
-	TimePlanned  int64                   `json:"time_planned"`
-	BreakTime    int64                   `json:"break_time"`
-	GraceStart   int64                   `json:"grace_start"`
-	GraceEnd     int64                   `json:"grace_end"`
-	LocationID   *int64                  `json:"location_id"`
-	DepartmentID *int64                  `json:"department_id"`
-	PositionID   *int64                  `json:"position_id"`
-	Shifts       []SchedulesGetDataShift `json:"shifts"`
-	Users        []SchedulesGetDataUser  `json:"users"`
-}
-
-// SchedulesGetDataShift is part of what GET /company/v3/schedules/{id} answers.
-type SchedulesGetDataShift struct {
-	ID           int64  `json:"id"`
-	Start        string `json:"start"`
-	End          string `json:"end"`
-	TimePlanned  int64  `json:"time_planned"`
-	LocationID   *int64 `json:"location_id"`
-	DepartmentID *int64 `json:"department_id"`
-	PositionID   *int64 `json:"position_id"`
-}
-
-// SchedulesGetDataUser is part of what GET /company/v3/schedules/{id} answers.
-type SchedulesGetDataUser struct {
-	ID         int64   `json:"id"`
-	ExternalID *string `json:"external_id"`
+	Data Schedule `json:"data"`
 }
 
 // TasksGetParams is the query of GET /company/v3/tasks/{id}.
@@ -1823,67 +1401,47 @@ type TasksGetParams struct {
 
 // TasksGetResponse is part of what GET /company/v3/tasks/{id} answers.
 type TasksGetResponse struct {
-	Data TasksGetData `json:"data"`
+	Data Task `json:"data"`
 }
 
-// TasksGetData is part of what GET /company/v3/tasks/{id} answers.
-type TasksGetData struct {
-	ID           int64               `json:"id"`
-	ExternalID   *string             `json:"external_id"`
-	Title        string              `json:"title"`
-	Description  *string             `json:"description"`
-	Status       string              `json:"status"`
-	Active       bool                `json:"active"`
-	Priority     int64               `json:"priority"`
-	UserID       *int64              `json:"user_id"`
-	AuthorID     *int64              `json:"author_id"`
-	CategoryID   *int64              `json:"category_id"`
-	LocationID   *int64              `json:"location_id"`
-	DepartmentID *int64              `json:"department_id"`
-	PositionID   *int64              `json:"position_id"`
-	DueDate      string              `json:"due_date"`
-	TimeStart    string              `json:"time_start"`
-	TimeEnd      string              `json:"time_end"`
-	Timezone     string              `json:"timezone"`
-	KpiPlan      int64               `json:"kpi_plan"`
-	KpiFact      int64               `json:"kpi_fact"`
-	TimeWorked   int64               `json:"time_worked"`
-	StartedAt    *string             `json:"started_at"`
-	FinishedAt   *string             `json:"finished_at"`
-	CreatedAt    string              `json:"created_at"`
-	UpdatedAt    string              `json:"updated_at"`
-	Items        []TasksGetDataItem  `json:"items"`
-	Managers     []EmployeeShort     `json:"managers"`
-	User         *TasksGetDataUser   `json:"user"`
-	Author       *TasksGetDataAuthor `json:"author"`
+// Task is a shape the API names: every operation that answers one shares this type.
+type Task struct {
+	ID           int64           `json:"id"`
+	ExternalID   *string         `json:"external_id"`
+	Title        string          `json:"title"`
+	Description  *string         `json:"description"`
+	Status       string          `json:"status"`
+	Active       bool            `json:"active"`
+	Priority     int64           `json:"priority"`
+	UserID       *int64          `json:"user_id"`
+	AuthorID     *int64          `json:"author_id"`
+	CategoryID   *int64          `json:"category_id"`
+	LocationID   *int64          `json:"location_id"`
+	DepartmentID *int64          `json:"department_id"`
+	PositionID   *int64          `json:"position_id"`
+	DueDate      string          `json:"due_date"`
+	TimeStart    string          `json:"time_start"`
+	TimeEnd      string          `json:"time_end"`
+	Timezone     string          `json:"timezone"`
+	KpiPlan      float64         `json:"kpi_plan"`
+	KpiFact      float64         `json:"kpi_fact"`
+	TimeWorked   int64           `json:"time_worked"`
+	StartedAt    *string         `json:"started_at"`
+	FinishedAt   *string         `json:"finished_at"`
+	CreatedAt    string          `json:"created_at"`
+	UpdatedAt    string          `json:"updated_at"`
+	Items        []TaskItem      `json:"items"`
+	Managers     []EmployeeShort `json:"managers"`
+	User         *EmployeeShort  `json:"user"`
+	Author       *EmployeeShort  `json:"author"`
 }
 
-// TasksGetDataItem is part of what GET /company/v3/tasks/{id} answers.
-type TasksGetDataItem struct {
+// TaskItem is a shape the API names: every operation that answers one shares this type.
+type TaskItem struct {
 	ID          int64  `json:"id"`
 	Title       string `json:"title"`
 	Order       int64  `json:"order"`
 	IsCompleted bool   `json:"is_completed"`
-}
-
-// TasksGetDataUser is part of what GET /company/v3/tasks/{id} answers.
-type TasksGetDataUser struct {
-	ID         int64   `json:"id"`
-	ExternalID *string `json:"external_id"`
-	Code       *string `json:"code"`
-	FirstName  string  `json:"first_name"`
-	MiddleName *string `json:"middle_name"`
-	LastName   string  `json:"last_name"`
-}
-
-// TasksGetDataAuthor is part of what GET /company/v3/tasks/{id} answers.
-type TasksGetDataAuthor struct {
-	ID         int64   `json:"id"`
-	ExternalID *string `json:"external_id"`
-	Code       *string `json:"code"`
-	FirstName  string  `json:"first_name"`
-	MiddleName *string `json:"middle_name"`
-	LastName   string  `json:"last_name"`
 }
 
 // TasksListParams is the query of GET /company/v3/tasks.
@@ -1933,75 +1491,8 @@ type TasksListParams struct {
 
 // TasksListResponse is part of what GET /company/v3/tasks answers.
 type TasksListResponse struct {
-	Data []TasksListRow `json:"data"`
-	Meta TasksListMeta  `json:"meta"`
-}
-
-// TasksListRow is part of what GET /company/v3/tasks answers.
-type TasksListRow struct {
-	ID           int64               `json:"id"`
-	ExternalID   *string             `json:"external_id"`
-	Title        string              `json:"title"`
-	Description  *string             `json:"description"`
-	Status       string              `json:"status"`
-	Active       bool                `json:"active"`
-	Priority     int64               `json:"priority"`
-	UserID       *int64              `json:"user_id"`
-	AuthorID     *int64              `json:"author_id"`
-	CategoryID   *int64              `json:"category_id"`
-	LocationID   *int64              `json:"location_id"`
-	DepartmentID *int64              `json:"department_id"`
-	PositionID   *int64              `json:"position_id"`
-	DueDate      string              `json:"due_date"`
-	TimeStart    string              `json:"time_start"`
-	TimeEnd      string              `json:"time_end"`
-	Timezone     string              `json:"timezone"`
-	KpiPlan      int64               `json:"kpi_plan"`
-	KpiFact      int64               `json:"kpi_fact"`
-	TimeWorked   int64               `json:"time_worked"`
-	StartedAt    *string             `json:"started_at"`
-	FinishedAt   *string             `json:"finished_at"`
-	CreatedAt    string              `json:"created_at"`
-	UpdatedAt    string              `json:"updated_at"`
-	Items        []TasksListRowItem  `json:"items"`
-	Managers     []EmployeeShort     `json:"managers"`
-	User         *TasksListRowUser   `json:"user"`
-	Author       *TasksListRowAuthor `json:"author"`
-}
-
-// TasksListRowItem is part of what GET /company/v3/tasks answers.
-type TasksListRowItem struct {
-	ID          int64  `json:"id"`
-	Title       string `json:"title"`
-	Order       int64  `json:"order"`
-	IsCompleted bool   `json:"is_completed"`
-}
-
-// TasksListRowUser is part of what GET /company/v3/tasks answers.
-type TasksListRowUser struct {
-	ID         int64   `json:"id"`
-	ExternalID *string `json:"external_id"`
-	Code       *string `json:"code"`
-	FirstName  string  `json:"first_name"`
-	MiddleName *string `json:"middle_name"`
-	LastName   string  `json:"last_name"`
-}
-
-// TasksListRowAuthor is part of what GET /company/v3/tasks answers.
-type TasksListRowAuthor struct {
-	ID         int64   `json:"id"`
-	ExternalID *string `json:"external_id"`
-	Code       *string `json:"code"`
-	FirstName  string  `json:"first_name"`
-	MiddleName *string `json:"middle_name"`
-	LastName   string  `json:"last_name"`
-}
-
-// TasksListMeta is part of what GET /company/v3/tasks answers.
-type TasksListMeta struct {
-	PerPage    int64   `json:"per_page"`
-	NextCursor *string `json:"next_cursor"`
-	PrevCursor *string `json:"prev_cursor"`
+	Data []Task   `json:"data"`
+	Meta PageMeta `json:"meta"`
 }
 
 // TasksUpsertBody is part of what POST /company/v3/tasks/upsert takes.
@@ -2123,14 +1614,14 @@ type TimesheetsListResponse struct {
 // TimesheetsListRow is part of what GET /company/v3/timesheets answers.
 type TimesheetsListRow struct {
 	Date     string                     `json:"date"`
-	User     TimesheetsListRowUser      `json:"user"`
+	User     EmployeeIdentity           `json:"user"`
 	Planned  *TimesheetsListRowPlanned  `json:"planned"`
 	Actual   *TimesheetsListRowActual   `json:"actual"`
 	Variance *TimesheetsListRowVariance `json:"variance"`
 }
 
-// TimesheetsListRowUser is part of what GET /company/v3/timesheets answers.
-type TimesheetsListRowUser struct {
+// EmployeeIdentity is a shape the API names: every operation that answers one shares this type.
+type EmployeeIdentity struct {
 	ID         int64   `json:"id"`
 	ExternalID *string `json:"external_id"`
 	Code       *string `json:"code"`
@@ -2141,78 +1632,43 @@ type TimesheetsListRowUser struct {
 
 // TimesheetsListRowPlanned is part of what GET /company/v3/timesheets answers.
 type TimesheetsListRowPlanned struct {
-	ScheduleID   int64                               `json:"schedule_id"`
-	Type         string                              `json:"type"`
-	LeaveType    *string                             `json:"leave_type"`
-	IsSplit      bool                                `json:"is_split"`
-	Timezone     string                              `json:"timezone"`
-	Start        string                              `json:"start"`
-	End          string                              `json:"end"`
-	TimePlanned  int64                               `json:"time_planned"`
-	BreakTime    int64                               `json:"break_time"`
-	GraceStart   int64                               `json:"grace_start"`
-	GraceEnd     int64                               `json:"grace_end"`
-	Shifts       []TimesheetsListRowPlannedShift     `json:"shifts"`
-	LocationID   *int64                              `json:"location_id"`
-	DepartmentID *int64                              `json:"department_id"`
-	PositionID   *int64                              `json:"position_id"`
-	Location     *TimesheetsListRowPlannedLocation   `json:"location"`
-	Department   *TimesheetsListRowPlannedDepartment `json:"department"`
-	Position     *TimesheetsListRowPlannedPosition   `json:"position"`
+	ScheduleID   int64                           `json:"schedule_id"`
+	Type         string                          `json:"type"`
+	LeaveType    *string                         `json:"leave_type"`
+	IsSplit      bool                            `json:"is_split"`
+	Timezone     string                          `json:"timezone"`
+	Start        string                          `json:"start"`
+	End          string                          `json:"end"`
+	TimePlanned  int64                           `json:"time_planned"`
+	BreakTime    int64                           `json:"break_time"`
+	GraceStart   int64                           `json:"grace_start"`
+	GraceEnd     int64                           `json:"grace_end"`
+	Shifts       []TimesheetsListRowPlannedShift `json:"shifts"`
+	LocationID   *int64                          `json:"location_id"`
+	DepartmentID *int64                          `json:"department_id"`
+	PositionID   *int64                          `json:"position_id"`
+	Location     *EntityRef                      `json:"location"`
+	Department   *EntityRef                      `json:"department"`
+	Position     *EntityRef                      `json:"position"`
 }
 
 // TimesheetsListRowPlannedShift is part of what GET /company/v3/timesheets answers.
 type TimesheetsListRowPlannedShift struct {
-	ID           int64                                    `json:"id"`
-	Code         *string                                  `json:"code"`
-	Start        string                                   `json:"start"`
-	End          string                                   `json:"end"`
-	TimePlanned  int64                                    `json:"time_planned"`
-	LocationID   *int64                                   `json:"location_id"`
-	DepartmentID *int64                                   `json:"department_id"`
-	PositionID   *int64                                   `json:"position_id"`
-	Location     *TimesheetsListRowPlannedShiftLocation   `json:"location"`
-	Department   *TimesheetsListRowPlannedShiftDepartment `json:"department"`
-	Position     *TimesheetsListRowPlannedShiftPosition   `json:"position"`
+	ID           int64      `json:"id"`
+	Code         *string    `json:"code"`
+	Start        string     `json:"start"`
+	End          string     `json:"end"`
+	TimePlanned  int64      `json:"time_planned"`
+	LocationID   *int64     `json:"location_id"`
+	DepartmentID *int64     `json:"department_id"`
+	PositionID   *int64     `json:"position_id"`
+	Location     *EntityRef `json:"location"`
+	Department   *EntityRef `json:"department"`
+	Position     *EntityRef `json:"position"`
 }
 
-// TimesheetsListRowPlannedShiftLocation is part of what GET /company/v3/timesheets answers.
-type TimesheetsListRowPlannedShiftLocation struct {
-	ID         int64   `json:"id"`
-	ExternalID *string `json:"external_id"`
-	Title      string  `json:"title"`
-}
-
-// TimesheetsListRowPlannedShiftDepartment is part of what GET /company/v3/timesheets answers.
-type TimesheetsListRowPlannedShiftDepartment struct {
-	ID         int64   `json:"id"`
-	ExternalID *string `json:"external_id"`
-	Title      string  `json:"title"`
-}
-
-// TimesheetsListRowPlannedShiftPosition is part of what GET /company/v3/timesheets answers.
-type TimesheetsListRowPlannedShiftPosition struct {
-	ID         int64   `json:"id"`
-	ExternalID *string `json:"external_id"`
-	Title      string  `json:"title"`
-}
-
-// TimesheetsListRowPlannedLocation is part of what GET /company/v3/timesheets answers.
-type TimesheetsListRowPlannedLocation struct {
-	ID         int64   `json:"id"`
-	ExternalID *string `json:"external_id"`
-	Title      string  `json:"title"`
-}
-
-// TimesheetsListRowPlannedDepartment is part of what GET /company/v3/timesheets answers.
-type TimesheetsListRowPlannedDepartment struct {
-	ID         int64   `json:"id"`
-	ExternalID *string `json:"external_id"`
-	Title      string  `json:"title"`
-}
-
-// TimesheetsListRowPlannedPosition is part of what GET /company/v3/timesheets answers.
-type TimesheetsListRowPlannedPosition struct {
+// EntityRef is a shape the API names: every operation that answers one shares this type.
+type EntityRef struct {
 	ID         int64   `json:"id"`
 	ExternalID *string `json:"external_id"`
 	Title      string  `json:"title"`
@@ -2267,11 +1723,11 @@ type UserFiltersGetParams struct {
 
 // UserFiltersGetResponse is part of what GET /company/v3/user-filters/{id} answers.
 type UserFiltersGetResponse struct {
-	Data UserFiltersGetData `json:"data"`
+	Data UserFilter `json:"data"`
 }
 
-// UserFiltersGetData is part of what GET /company/v3/user-filters/{id} answers.
-type UserFiltersGetData struct {
+// UserFilter is a shape the API names: every operation that answers one shares this type.
+type UserFilter struct {
 	ID          int64           `json:"id"`
 	ExternalID  *string         `json:"external_id"`
 	Title       string          `json:"title"`
@@ -2305,20 +1761,9 @@ type UserFiltersListParams struct {
 
 // UserFiltersListResponse is part of what GET /company/v3/user-filters answers.
 type UserFiltersListResponse struct {
-	Data  []UserFiltersListRow `json:"data"`
-	Links PageLinks            `json:"links"`
-	Meta  PageMeta             `json:"meta"`
-}
-
-// UserFiltersListRow is part of what GET /company/v3/user-filters answers.
-type UserFiltersListRow struct {
-	ID          int64           `json:"id"`
-	ExternalID  *string         `json:"external_id"`
-	Title       string          `json:"title"`
-	Description *string         `json:"description"`
-	CreatedAt   string          `json:"created_at"`
-	UpdatedAt   string          `json:"updated_at"`
-	Managers    []EmployeeShort `json:"managers"`
+	Data  []UserFilter `json:"data"`
+	Links PageLinks    `json:"links"`
+	Meta  PageMeta     `json:"meta"`
 }
 
 // UserFiltersUpsertBody is part of what POST /company/v3/user-filters/upsert takes.
@@ -2348,40 +1793,44 @@ type UserFiltersUpsertResponse struct {
 
 // UserRequestsGetResponse is part of what GET /company/v3/user-requests/{id} answers.
 type UserRequestsGetResponse struct {
-	Data UserRequestsGetData `json:"data"`
+	Data UserRequest `json:"data"`
 }
 
-// UserRequestsGetData is part of what GET /company/v3/user-requests/{id} answers.
-type UserRequestsGetData struct {
-	ID        string                     `json:"id"`
-	Type      string                     `json:"type"`
-	Subtype   *string                    `json:"subtype"`
-	Status    string                     `json:"status"`
-	UserID    *int64                     `json:"user_id"`
-	AuthorID  *int64                     `json:"author_id"`
-	Period    UserRequestsGetDataPeriod  `json:"period"`
-	Comment   *string                    `json:"comment"`
-	Amount    *float64                   `json:"amount"`
-	Currency  *string                    `json:"currency"`
-	CreatedAt string                     `json:"created_at"`
-	UpdatedAt string                     `json:"updated_at"`
-	Content   UserRequestsGetDataContent `json:"content"`
+// UserRequest is a shape the API names: every operation that answers one shares this type.
+type UserRequest struct {
+	ID        string              `json:"id"`
+	Type      string              `json:"type"`
+	Subtype   *string             `json:"subtype"`
+	Status    string              `json:"status"`
+	UserID    *int64              `json:"user_id"`
+	AuthorID  *int64              `json:"author_id"`
+	Period    UserRequestPeriod   `json:"period"`
+	Comment   *string             `json:"comment"`
+	Amount    *float64            `json:"amount"`
+	Currency  *string             `json:"currency"`
+	CreatedAt string              `json:"created_at"`
+	UpdatedAt string              `json:"updated_at"`
+	Content   *UserRequestContent `json:"content"`
+	User      *EmployeeShort      `json:"user"`
+	Author    *EmployeeShort      `json:"author"`
 }
 
-// UserRequestsGetDataPeriod is part of what GET /company/v3/user-requests/{id} answers.
-type UserRequestsGetDataPeriod struct {
-	DateStart string `json:"date_start"`
-	DateEnd   string `json:"date_end"`
+// UserRequestPeriod is part of UserRequest.
+type UserRequestPeriod struct {
+	DateStart *string `json:"date_start"`
+	DateEnd   *string `json:"date_end"`
 }
 
-// UserRequestsGetDataContent is part of what GET /company/v3/user-requests/{id} answers.
-type UserRequestsGetDataContent struct {
-	Type     string                              `json:"type"`
-	Clockins []UserRequestsGetDataContentClockin `json:"clockins"`
+// UserRequestContent is part of UserRequest.
+type UserRequestContent struct {
+	Type       string                      `json:"type"`
+	Clockins   []UserRequestContentClockin `json:"clockins"`
+	Amount     *float64                    `json:"amount"`
+	CurrencyID *int64                      `json:"currency_id"`
 }
 
-// UserRequestsGetDataContentClockin is part of what GET /company/v3/user-requests/{id} answers.
-type UserRequestsGetDataContentClockin struct {
+// UserRequestContentClockin is part of UserRequest.
+type UserRequestContentClockin struct {
 	Status   string `json:"status"`
 	Datetime string `json:"datetime"`
 }
@@ -2421,68 +1870,9 @@ type UserRequestsListParams struct {
 
 // UserRequestsListResponse is part of what GET /company/v3/user-requests answers.
 type UserRequestsListResponse struct {
-	Data  []UserRequestsListRow `json:"data"`
-	Links PageLinks             `json:"links"`
-	Meta  PageMeta              `json:"meta"`
-}
-
-// UserRequestsListRow is part of what GET /company/v3/user-requests answers.
-type UserRequestsListRow struct {
-	ID        string                      `json:"id"`
-	Type      string                      `json:"type"`
-	Subtype   *string                     `json:"subtype"`
-	Status    string                      `json:"status"`
-	UserID    *int64                      `json:"user_id"`
-	AuthorID  *int64                      `json:"author_id"`
-	Period    UserRequestsListRowPeriod   `json:"period"`
-	Comment   *string                     `json:"comment"`
-	Amount    *float64                    `json:"amount"`
-	Currency  *string                     `json:"currency"`
-	CreatedAt string                      `json:"created_at"`
-	UpdatedAt string                      `json:"updated_at"`
-	User      *UserRequestsListRowUser    `json:"user"`
-	Author    *UserRequestsListRowAuthor  `json:"author"`
-	Content   *UserRequestsListRowContent `json:"content"`
-}
-
-// UserRequestsListRowPeriod is part of what GET /company/v3/user-requests answers.
-type UserRequestsListRowPeriod struct {
-	DateStart *string `json:"date_start"`
-	DateEnd   *string `json:"date_end"`
-}
-
-// UserRequestsListRowUser is part of what GET /company/v3/user-requests answers.
-type UserRequestsListRowUser struct {
-	ID         int64   `json:"id"`
-	ExternalID *string `json:"external_id"`
-	Code       *string `json:"code"`
-	FirstName  string  `json:"first_name"`
-	MiddleName *string `json:"middle_name"`
-	LastName   string  `json:"last_name"`
-}
-
-// UserRequestsListRowAuthor is part of what GET /company/v3/user-requests answers.
-type UserRequestsListRowAuthor struct {
-	ID         int64   `json:"id"`
-	ExternalID *string `json:"external_id"`
-	Code       *string `json:"code"`
-	FirstName  string  `json:"first_name"`
-	MiddleName *string `json:"middle_name"`
-	LastName   string  `json:"last_name"`
-}
-
-// UserRequestsListRowContent is part of what GET /company/v3/user-requests answers.
-type UserRequestsListRowContent struct {
-	Type       string                              `json:"type"`
-	Clockins   []UserRequestsListRowContentClockin `json:"clockins"`
-	Amount     *float64                            `json:"amount"`
-	CurrencyID *int64                              `json:"currency_id"`
-}
-
-// UserRequestsListRowContentClockin is part of what GET /company/v3/user-requests answers.
-type UserRequestsListRowContentClockin struct {
-	Status   string `json:"status"`
-	Datetime string `json:"datetime"`
+	Data  []UserRequest `json:"data"`
+	Links PageLinks     `json:"links"`
+	Meta  PageMeta      `json:"meta"`
 }
 
 // UsersDismissBody is part of what POST /company/v3/users/dismiss takes.
@@ -2516,100 +1906,56 @@ type UsersGetParams struct {
 
 // UsersGetResponse is part of what GET /company/v3/users/{id} answers.
 type UsersGetResponse struct {
-	Data UsersGetData `json:"data"`
+	Data Employee `json:"data"`
 }
 
-// UsersGetData is part of what GET /company/v3/users/{id} answers.
-type UsersGetData struct {
-	ID                 int64                           `json:"id"`
-	ExternalID         *string                         `json:"external_id"`
-	Code               *string                         `json:"code"`
-	FirstName          string                          `json:"first_name"`
-	MiddleName         *string                         `json:"middle_name"`
-	LastName           string                          `json:"last_name"`
-	Email              string                          `json:"email"`
-	Phone              *string                         `json:"phone"`
-	ExtraPhone         *string                         `json:"extra_phone"`
-	Role               *string                         `json:"role"`
-	Gender             string                          `json:"gender"`
-	NationalID         string                          `json:"national_id"`
-	TaxID              *string                         `json:"tax_id"`
-	InsuranceID        *string                         `json:"insurance_id"`
-	Employment         string                          `json:"employment"`
-	Locale             string                          `json:"locale"`
-	Timezone           string                          `json:"timezone"`
-	DateBirth          string                          `json:"date_birth"`
-	DateHire           string                          `json:"date_hire"`
-	DateLeave          *string                         `json:"date_leave"`
-	Photo              *string                         `json:"photo"`
-	CreatedAt          string                          `json:"created_at"`
-	UpdatedAt          string                          `json:"updated_at"`
-	DismissedAt        *string                         `json:"dismissed_at"`
-	Location           *UsersGetDataLocation           `json:"location"`
-	Locations          []UsersGetDataLocation          `json:"locations"`
-	Department         *UsersGetDataDepartment         `json:"department"`
-	Position           *UsersGetDataPosition           `json:"position"`
-	UserFilters        []UsersGetDataUserFilter        `json:"user_filters"`
-	Dismissal          *UsersGetDataDismissal          `json:"dismissal"`
-	Meta               *UsersGetDataMeta               `json:"meta"`
-	PermissionTemplate *UsersGetDataPermissionTemplate `json:"permission_template"`
-	ManagedLocations   []UsersGetDataManagedLocation   `json:"managed_locations"`
-	ManagedDepartments []UsersGetDataManagedDepartment `json:"managed_departments"`
-	ManagedUserFilters []UsersGetDataManagedUserFilter `json:"managed_user_filters"`
+// Employee is a shape the API names: every operation that answers one shares this type.
+type Employee struct {
+	ID                 int64               `json:"id"`
+	ExternalID         *string             `json:"external_id"`
+	Code               *string             `json:"code"`
+	FirstName          string              `json:"first_name"`
+	MiddleName         *string             `json:"middle_name"`
+	LastName           string              `json:"last_name"`
+	Email              string              `json:"email"`
+	Phone              *string             `json:"phone"`
+	ExtraPhone         *string             `json:"extra_phone"`
+	Role               *string             `json:"role"`
+	Gender             string              `json:"gender"`
+	NationalID         string              `json:"national_id"`
+	TaxID              *string             `json:"tax_id"`
+	InsuranceID        *string             `json:"insurance_id"`
+	Employment         string              `json:"employment"`
+	Locale             string              `json:"locale"`
+	Timezone           string              `json:"timezone"`
+	DateBirth          string              `json:"date_birth"`
+	DateHire           string              `json:"date_hire"`
+	DateLeave          *string             `json:"date_leave"`
+	Photo              *string             `json:"photo"`
+	CreatedAt          string              `json:"created_at"`
+	UpdatedAt          string              `json:"updated_at"`
+	DismissedAt        *string             `json:"dismissed_at"`
+	Location           *Location           `json:"location"`
+	Locations          []Location          `json:"locations"`
+	Department         *Department         `json:"department"`
+	Position           *Position           `json:"position"`
+	UserFilters        []UserFilter        `json:"user_filters"`
+	Dismissal          *EmployeeDismissal  `json:"dismissal"`
+	Meta               *EmployeeMeta       `json:"meta"`
+	PermissionTemplate *PermissionTemplate `json:"permission_template"`
+	ManagedLocations   []Location          `json:"managed_locations"`
+	ManagedDepartments []Department        `json:"managed_departments"`
+	ManagedUserFilters []UserFilter        `json:"managed_user_filters"`
 }
 
-// UsersGetDataLocation is part of what GET /company/v3/users/{id} answers.
-type UsersGetDataLocation struct {
-	ID          int64    `json:"id"`
-	ExternalID  *string  `json:"external_id"`
-	Code        *string  `json:"code"`
-	Title       string   `json:"title"`
-	Description *string  `json:"description"`
-	Latitude    *float64 `json:"latitude"`
-	Longitude   *float64 `json:"longitude"`
-	Radius      int64    `json:"radius"`
-	CreatedAt   string   `json:"created_at"`
-	UpdatedAt   string   `json:"updated_at"`
-}
-
-// UsersGetDataDepartment is part of what GET /company/v3/users/{id} answers.
-type UsersGetDataDepartment struct {
-	ID          int64   `json:"id"`
-	ExternalID  *string `json:"external_id"`
-	Title       string  `json:"title"`
-	Description *string `json:"description"`
-	CreatedAt   string  `json:"created_at"`
-	UpdatedAt   string  `json:"updated_at"`
-}
-
-// UsersGetDataPosition is part of what GET /company/v3/users/{id} answers.
-type UsersGetDataPosition struct {
-	ID          int64   `json:"id"`
-	ExternalID  *string `json:"external_id"`
-	Title       string  `json:"title"`
-	Description *string `json:"description"`
-	CreatedAt   string  `json:"created_at"`
-	UpdatedAt   string  `json:"updated_at"`
-}
-
-// UsersGetDataUserFilter is part of what GET /company/v3/users/{id} answers.
-type UsersGetDataUserFilter struct {
-	ID          int64   `json:"id"`
-	ExternalID  *string `json:"external_id"`
-	Title       string  `json:"title"`
-	Description *string `json:"description"`
-	CreatedAt   string  `json:"created_at"`
-	UpdatedAt   string  `json:"updated_at"`
-}
-
-// UsersGetDataDismissal is part of what GET /company/v3/users/{id} answers.
-type UsersGetDataDismissal struct {
+// EmployeeDismissal is part of Employee.
+type EmployeeDismissal struct {
 	ID    int64  `json:"id"`
 	Title string `json:"title"`
 }
 
-// UsersGetDataMeta is part of what GET /company/v3/users/{id} answers.
-type UsersGetDataMeta struct {
+// EmployeeMeta is a shape the API names: every operation that answers one shares this type.
+type EmployeeMeta struct {
 	BirthPlace           string   `json:"birth_place"`
 	MaritalStatus        string   `json:"marital_status"`
 	Religion             *string  `json:"religion"`
@@ -2645,51 +1991,6 @@ type UsersGetDataMeta struct {
 	HealthInsuranceID    *string  `json:"health_insurance_id"`
 	GovSavingsID         *string  `json:"gov_savings_id"`
 	GovSavingsAcc        *string  `json:"gov_savings_acc"`
-}
-
-// UsersGetDataPermissionTemplate is part of what GET /company/v3/users/{id} answers.
-type UsersGetDataPermissionTemplate struct {
-	ID          int64   `json:"id"`
-	Title       string  `json:"title"`
-	Description *string `json:"description"`
-	Role        *string `json:"role"`
-	IsDefault   bool    `json:"is_default"`
-	CreatedAt   string  `json:"created_at"`
-	UpdatedAt   string  `json:"updated_at"`
-}
-
-// UsersGetDataManagedLocation is part of what GET /company/v3/users/{id} answers.
-type UsersGetDataManagedLocation struct {
-	ID          int64    `json:"id"`
-	ExternalID  *string  `json:"external_id"`
-	Code        *string  `json:"code"`
-	Title       string   `json:"title"`
-	Description *string  `json:"description"`
-	Latitude    *float64 `json:"latitude"`
-	Longitude   *float64 `json:"longitude"`
-	Radius      int64    `json:"radius"`
-	CreatedAt   string   `json:"created_at"`
-	UpdatedAt   string   `json:"updated_at"`
-}
-
-// UsersGetDataManagedDepartment is part of what GET /company/v3/users/{id} answers.
-type UsersGetDataManagedDepartment struct {
-	ID          int64   `json:"id"`
-	ExternalID  *string `json:"external_id"`
-	Title       string  `json:"title"`
-	Description *string `json:"description"`
-	CreatedAt   string  `json:"created_at"`
-	UpdatedAt   string  `json:"updated_at"`
-}
-
-// UsersGetDataManagedUserFilter is part of what GET /company/v3/users/{id} answers.
-type UsersGetDataManagedUserFilter struct {
-	ID          int64   `json:"id"`
-	ExternalID  *string `json:"external_id"`
-	Title       string  `json:"title"`
-	Description *string `json:"description"`
-	CreatedAt   string  `json:"created_at"`
-	UpdatedAt   string  `json:"updated_at"`
 }
 
 // UsersListParams is the query of GET /company/v3/users.
@@ -2748,182 +2049,9 @@ type UsersListParams struct {
 
 // UsersListResponse is part of what GET /company/v3/users answers.
 type UsersListResponse struct {
-	Data  []UsersListRow `json:"data"`
-	Links PageLinks      `json:"links"`
-	Meta  PageMeta       `json:"meta"`
-}
-
-// UsersListRow is part of what GET /company/v3/users answers.
-type UsersListRow struct {
-	ID                 int64                           `json:"id"`
-	ExternalID         *string                         `json:"external_id"`
-	Code               *string                         `json:"code"`
-	FirstName          string                          `json:"first_name"`
-	MiddleName         *string                         `json:"middle_name"`
-	LastName           string                          `json:"last_name"`
-	Email              string                          `json:"email"`
-	Phone              *string                         `json:"phone"`
-	ExtraPhone         *string                         `json:"extra_phone"`
-	Role               *string                         `json:"role"`
-	Gender             string                          `json:"gender"`
-	NationalID         string                          `json:"national_id"`
-	TaxID              *string                         `json:"tax_id"`
-	InsuranceID        *string                         `json:"insurance_id"`
-	Employment         string                          `json:"employment"`
-	Locale             string                          `json:"locale"`
-	Timezone           string                          `json:"timezone"`
-	DateBirth          string                          `json:"date_birth"`
-	DateHire           string                          `json:"date_hire"`
-	DateLeave          *string                         `json:"date_leave"`
-	Photo              *string                         `json:"photo"`
-	CreatedAt          string                          `json:"created_at"`
-	UpdatedAt          string                          `json:"updated_at"`
-	DismissedAt        *string                         `json:"dismissed_at"`
-	Dismissal          *UsersListRowDismissal          `json:"dismissal"`
-	Meta               *UsersListRowMeta               `json:"meta"`
-	Location           *UsersListRowLocation           `json:"location"`
-	Locations          []UsersListRowLocation          `json:"locations"`
-	Department         *UsersListRowDepartment         `json:"department"`
-	Position           *UsersListRowPosition           `json:"position"`
-	UserFilters        []UsersListRowUserFilter        `json:"user_filters"`
-	PermissionTemplate *UsersListRowPermissionTemplate `json:"permission_template"`
-	ManagedLocations   []UsersListRowManagedLocation   `json:"managed_locations"`
-	ManagedDepartments []UsersListRowManagedDepartment `json:"managed_departments"`
-	ManagedUserFilters []UsersListRowManagedUserFilter `json:"managed_user_filters"`
-}
-
-// UsersListRowDismissal is part of what GET /company/v3/users answers.
-type UsersListRowDismissal struct {
-	ID    int64  `json:"id"`
-	Title string `json:"title"`
-}
-
-// UsersListRowMeta is part of what GET /company/v3/users answers.
-type UsersListRowMeta struct {
-	BirthPlace           string   `json:"birth_place"`
-	MaritalStatus        string   `json:"marital_status"`
-	Religion             *string  `json:"religion"`
-	BloodType            *string  `json:"blood_type"`
-	Children             *int64   `json:"children"`
-	ContactName          *string  `json:"contact_name"`
-	Relationship         *string  `json:"relationship"`
-	Phone                *string  `json:"phone"`
-	DomicileAddress      *string  `json:"domicile_address"`
-	DomicileCity         *string  `json:"domicile_city"`
-	DomicileProvince     *string  `json:"domicile_province"`
-	DomicileDistrict     *string  `json:"domicile_district"`
-	DomicilePostalCode   *string  `json:"domicile_postal_code"`
-	DocumentAddress      *string  `json:"document_address"`
-	DocumentCity         *string  `json:"document_city"`
-	DocumentProvince     *string  `json:"document_province"`
-	DocumentDistrict     *string  `json:"document_district"`
-	DocumentPostalCode   *string  `json:"document_postal_code"`
-	EducationLevel       *string  `json:"education_level"`
-	EducationInstitution *string  `json:"education_institution"`
-	EducationMajor       *string  `json:"education_major"`
-	GraduationYear       *int64   `json:"graduation_year"`
-	EducationGpa         *float64 `json:"education_gpa"`
-	FullName             *string  `json:"full_name"`
-	AliasName            *string  `json:"alias_name"`
-	LocalName            *string  `json:"local_name"`
-	Nationality          *string  `json:"nationality"`
-	MarriageDate         *string  `json:"marriage_date"`
-	RetireAge            *int64   `json:"retire_age"`
-	RetireDate           *string  `json:"retire_date"`
-	EthnicOrigin         *string  `json:"ethnic_origin"`
-	ContractNumber       *string  `json:"contract_number"`
-	HealthInsuranceID    *string  `json:"health_insurance_id"`
-	GovSavingsID         *string  `json:"gov_savings_id"`
-	GovSavingsAcc        *string  `json:"gov_savings_acc"`
-}
-
-// UsersListRowLocation is part of what GET /company/v3/users answers.
-type UsersListRowLocation struct {
-	ID          int64    `json:"id"`
-	ExternalID  *string  `json:"external_id"`
-	Code        *string  `json:"code"`
-	Title       string   `json:"title"`
-	Description *string  `json:"description"`
-	Latitude    *float64 `json:"latitude"`
-	Longitude   *float64 `json:"longitude"`
-	Radius      int64    `json:"radius"`
-	CreatedAt   string   `json:"created_at"`
-	UpdatedAt   string   `json:"updated_at"`
-}
-
-// UsersListRowDepartment is part of what GET /company/v3/users answers.
-type UsersListRowDepartment struct {
-	ID          int64   `json:"id"`
-	ExternalID  *string `json:"external_id"`
-	Title       string  `json:"title"`
-	Description *string `json:"description"`
-	CreatedAt   string  `json:"created_at"`
-	UpdatedAt   string  `json:"updated_at"`
-}
-
-// UsersListRowPosition is part of what GET /company/v3/users answers.
-type UsersListRowPosition struct {
-	ID          int64   `json:"id"`
-	ExternalID  *string `json:"external_id"`
-	Title       string  `json:"title"`
-	Description *string `json:"description"`
-	CreatedAt   string  `json:"created_at"`
-	UpdatedAt   string  `json:"updated_at"`
-}
-
-// UsersListRowUserFilter is part of what GET /company/v3/users answers.
-type UsersListRowUserFilter struct {
-	ID          int64   `json:"id"`
-	ExternalID  *string `json:"external_id"`
-	Title       string  `json:"title"`
-	Description *string `json:"description"`
-	CreatedAt   string  `json:"created_at"`
-	UpdatedAt   string  `json:"updated_at"`
-}
-
-// UsersListRowPermissionTemplate is part of what GET /company/v3/users answers.
-type UsersListRowPermissionTemplate struct {
-	ID          int64   `json:"id"`
-	Title       string  `json:"title"`
-	Description *string `json:"description"`
-	Role        *string `json:"role"`
-	IsDefault   bool    `json:"is_default"`
-	CreatedAt   string  `json:"created_at"`
-	UpdatedAt   string  `json:"updated_at"`
-}
-
-// UsersListRowManagedLocation is part of what GET /company/v3/users answers.
-type UsersListRowManagedLocation struct {
-	ID          int64    `json:"id"`
-	ExternalID  *string  `json:"external_id"`
-	Code        *string  `json:"code"`
-	Title       string   `json:"title"`
-	Description *string  `json:"description"`
-	Latitude    *float64 `json:"latitude"`
-	Longitude   *float64 `json:"longitude"`
-	Radius      int64    `json:"radius"`
-	CreatedAt   string   `json:"created_at"`
-	UpdatedAt   string   `json:"updated_at"`
-}
-
-// UsersListRowManagedDepartment is part of what GET /company/v3/users answers.
-type UsersListRowManagedDepartment struct {
-	ID          int64   `json:"id"`
-	ExternalID  *string `json:"external_id"`
-	Title       string  `json:"title"`
-	Description *string `json:"description"`
-	CreatedAt   string  `json:"created_at"`
-	UpdatedAt   string  `json:"updated_at"`
-}
-
-// UsersListRowManagedUserFilter is part of what GET /company/v3/users answers.
-type UsersListRowManagedUserFilter struct {
-	ID          int64   `json:"id"`
-	ExternalID  *string `json:"external_id"`
-	Title       string  `json:"title"`
-	Description *string `json:"description"`
-	CreatedAt   string  `json:"created_at"`
-	UpdatedAt   string  `json:"updated_at"`
+	Data  []Employee `json:"data"`
+	Links PageLinks  `json:"links"`
+	Meta  PageMeta   `json:"meta"`
 }
 
 // UsersUpsertBody is part of what POST /company/v3/users/upsert takes.
@@ -3091,30 +2219,30 @@ type WebhooksCreateAuthBasic struct {
 
 // WebhooksCreateResponse is part of what POST /company/v3/webhooks answers.
 type WebhooksCreateResponse struct {
-	Data WebhooksCreateData `json:"data"`
+	Data WebhookEndpoint `json:"data"`
 }
 
-// WebhooksCreateData is part of what POST /company/v3/webhooks answers.
-type WebhooksCreateData struct {
-	ID           int64                    `json:"id"`
-	Title        string                   `json:"title"`
-	URL          string                   `json:"url"`
-	ContactEmail string                   `json:"contact_email"`
-	Secret       string                   `json:"secret"`
-	Events       []string                 `json:"events"`
-	Auth         WebhooksCreateDataAuth   `json:"auth"`
-	Active       bool                     `json:"active"`
-	Health       WebhooksCreateDataHealth `json:"health"`
+// WebhookEndpoint is a shape the API names: every operation that answers one shares this type.
+type WebhookEndpoint struct {
+	ID           int64               `json:"id"`
+	Title        *string             `json:"title"`
+	URL          string              `json:"url"`
+	ContactEmail *string             `json:"contact_email"`
+	Secret       string              `json:"secret"`
+	Events       []string            `json:"events"`
+	Auth         WebhookEndpointAuth `json:"auth"`
+	Active       bool                `json:"active"`
+	Health       WebhookHealth       `json:"health"`
 }
 
-// WebhooksCreateDataAuth is part of what POST /company/v3/webhooks answers.
-type WebhooksCreateDataAuth struct {
+// WebhookEndpointAuth is part of WebhookEndpoint.
+type WebhookEndpointAuth struct {
 	Type     string  `json:"type"`
 	Username *string `json:"username"`
 }
 
-// WebhooksCreateDataHealth is part of what POST /company/v3/webhooks answers.
-type WebhooksCreateDataHealth struct {
+// WebhookHealth is a shape the API names: every operation that answers one shares this type.
+type WebhookHealth struct {
 	ConsecutiveFailures int64   `json:"consecutive_failures"`
 	LastSuccessAt       *string `json:"last_success_at"`
 	LastFailureAt       *string `json:"last_failure_at"`
@@ -3130,36 +2258,7 @@ type WebhooksDeleteResponse struct {
 
 // WebhooksGetResponse is part of what GET /company/v3/webhooks/{id} answers.
 type WebhooksGetResponse struct {
-	Data WebhooksGetData `json:"data"`
-}
-
-// WebhooksGetData is part of what GET /company/v3/webhooks/{id} answers.
-type WebhooksGetData struct {
-	ID           int64                 `json:"id"`
-	Title        string                `json:"title"`
-	URL          string                `json:"url"`
-	ContactEmail string                `json:"contact_email"`
-	Secret       string                `json:"secret"`
-	Events       []string              `json:"events"`
-	Auth         WebhooksGetDataAuth   `json:"auth"`
-	Active       bool                  `json:"active"`
-	Health       WebhooksGetDataHealth `json:"health"`
-}
-
-// WebhooksGetDataAuth is part of what GET /company/v3/webhooks/{id} answers.
-type WebhooksGetDataAuth struct {
-	Type     string  `json:"type"`
-	Username *string `json:"username"`
-}
-
-// WebhooksGetDataHealth is part of what GET /company/v3/webhooks/{id} answers.
-type WebhooksGetDataHealth struct {
-	ConsecutiveFailures int64   `json:"consecutive_failures"`
-	LastSuccessAt       *string `json:"last_success_at"`
-	LastFailureAt       *string `json:"last_failure_at"`
-	LastFailureStatus   *int64  `json:"last_failure_status"`
-	DisabledAt          *string `json:"disabled_at"`
-	DisabledReason      *string `json:"disabled_reason"`
+	Data WebhookEndpoint `json:"data"`
 }
 
 // WebhooksListParams is the query of GET /company/v3/webhooks.
@@ -3177,72 +2276,14 @@ type WebhooksListParams struct {
 
 // WebhooksListResponse is part of what GET /company/v3/webhooks answers.
 type WebhooksListResponse struct {
-	Data  []WebhooksListRow `json:"data"`
+	Data  []WebhookEndpoint `json:"data"`
 	Links PageLinks         `json:"links"`
 	Meta  PageMeta          `json:"meta"`
 }
 
-// WebhooksListRow is part of what GET /company/v3/webhooks answers.
-type WebhooksListRow struct {
-	ID           int64                 `json:"id"`
-	Title        string                `json:"title"`
-	URL          string                `json:"url"`
-	ContactEmail string                `json:"contact_email"`
-	Secret       string                `json:"secret"`
-	Events       []string              `json:"events"`
-	Auth         WebhooksListRowAuth   `json:"auth"`
-	Active       bool                  `json:"active"`
-	Health       WebhooksListRowHealth `json:"health"`
-}
-
-// WebhooksListRowAuth is part of what GET /company/v3/webhooks answers.
-type WebhooksListRowAuth struct {
-	Type     string  `json:"type"`
-	Username *string `json:"username"`
-}
-
-// WebhooksListRowHealth is part of what GET /company/v3/webhooks answers.
-type WebhooksListRowHealth struct {
-	ConsecutiveFailures int64   `json:"consecutive_failures"`
-	LastSuccessAt       *string `json:"last_success_at"`
-	LastFailureAt       *string `json:"last_failure_at"`
-	LastFailureStatus   *int64  `json:"last_failure_status"`
-	DisabledAt          *string `json:"disabled_at"`
-	DisabledReason      *string `json:"disabled_reason"`
-}
-
 // WebhooksRotateSecretResponse is part of what POST /company/v3/webhooks/{id}/secret answers.
 type WebhooksRotateSecretResponse struct {
-	Data WebhooksRotateSecretData `json:"data"`
-}
-
-// WebhooksRotateSecretData is part of what POST /company/v3/webhooks/{id}/secret answers.
-type WebhooksRotateSecretData struct {
-	ID           int64                          `json:"id"`
-	Title        string                         `json:"title"`
-	URL          string                         `json:"url"`
-	ContactEmail string                         `json:"contact_email"`
-	Secret       string                         `json:"secret"`
-	Events       []string                       `json:"events"`
-	Auth         WebhooksRotateSecretDataAuth   `json:"auth"`
-	Active       bool                           `json:"active"`
-	Health       WebhooksRotateSecretDataHealth `json:"health"`
-}
-
-// WebhooksRotateSecretDataAuth is part of what POST /company/v3/webhooks/{id}/secret answers.
-type WebhooksRotateSecretDataAuth struct {
-	Type     string  `json:"type"`
-	Username *string `json:"username"`
-}
-
-// WebhooksRotateSecretDataHealth is part of what POST /company/v3/webhooks/{id}/secret answers.
-type WebhooksRotateSecretDataHealth struct {
-	ConsecutiveFailures int64   `json:"consecutive_failures"`
-	LastSuccessAt       *string `json:"last_success_at"`
-	LastFailureAt       *string `json:"last_failure_at"`
-	LastFailureStatus   *int64  `json:"last_failure_status"`
-	DisabledAt          *string `json:"disabled_at"`
-	DisabledReason      *string `json:"disabled_reason"`
+	Data WebhookEndpoint `json:"data"`
 }
 
 // WebhooksUpdateBody is part of what PUT /company/v3/webhooks/{id} takes.
@@ -3289,60 +2330,31 @@ type WebhooksUpdateAuthBasic struct {
 
 // WebhooksUpdateResponse is part of what PUT /company/v3/webhooks/{id} answers.
 type WebhooksUpdateResponse struct {
-	Data WebhooksUpdateData `json:"data"`
-}
-
-// WebhooksUpdateData is part of what PUT /company/v3/webhooks/{id} answers.
-type WebhooksUpdateData struct {
-	ID           int64                    `json:"id"`
-	Title        string                   `json:"title"`
-	URL          string                   `json:"url"`
-	ContactEmail string                   `json:"contact_email"`
-	Secret       string                   `json:"secret"`
-	Events       []string                 `json:"events"`
-	Auth         WebhooksUpdateDataAuth   `json:"auth"`
-	Active       bool                     `json:"active"`
-	Health       WebhooksUpdateDataHealth `json:"health"`
-}
-
-// WebhooksUpdateDataAuth is part of what PUT /company/v3/webhooks/{id} answers.
-type WebhooksUpdateDataAuth struct {
-	Type     string  `json:"type"`
-	Username *string `json:"username"`
-}
-
-// WebhooksUpdateDataHealth is part of what PUT /company/v3/webhooks/{id} answers.
-type WebhooksUpdateDataHealth struct {
-	ConsecutiveFailures int64   `json:"consecutive_failures"`
-	LastSuccessAt       *string `json:"last_success_at"`
-	LastFailureAt       *string `json:"last_failure_at"`
-	LastFailureStatus   *int64  `json:"last_failure_status"`
-	DisabledAt          *string `json:"disabled_at"`
-	DisabledReason      *string `json:"disabled_reason"`
+	Data WebhookEndpoint `json:"data"`
 }
 
 // WebhooksDeliveriesGetResponse is part of what GET /company/v3/webhooks/deliveries/{id} answers.
 type WebhooksDeliveriesGetResponse struct {
-	Data WebhooksDeliveriesGetData `json:"data"`
+	Data WebhookDelivery `json:"data"`
 }
 
-// WebhooksDeliveriesGetData is part of what GET /company/v3/webhooks/deliveries/{id} answers.
-type WebhooksDeliveriesGetData struct {
-	ID             int64                            `json:"id"`
-	WebhookID      int64                            `json:"webhook_id"`
-	Event          string                           `json:"event"`
-	State          string                           `json:"state"`
-	Attempts       int64                            `json:"attempts"`
-	ResponseStatus int64                            `json:"response_status"`
-	FailureReason  *string                          `json:"failure_reason"`
-	OccurredAt     string                           `json:"occurred_at"`
-	NextAttemptAt  *string                          `json:"next_attempt_at"`
-	ProcessedAt    string                           `json:"processed_at"`
-	Payload        WebhooksDeliveriesGetDataPayload `json:"payload"`
+// WebhookDelivery is a shape the API names: every operation that answers one shares this type.
+type WebhookDelivery struct {
+	ID             int64                   `json:"id"`
+	WebhookID      *int64                  `json:"webhook_id"`
+	Event          string                  `json:"event"`
+	State          string                  `json:"state"`
+	Attempts       int64                   `json:"attempts"`
+	ResponseStatus *int64                  `json:"response_status"`
+	FailureReason  *string                 `json:"failure_reason"`
+	OccurredAt     string                  `json:"occurred_at"`
+	NextAttemptAt  *string                 `json:"next_attempt_at"`
+	ProcessedAt    *string                 `json:"processed_at"`
+	Payload        *WebhookDeliveryPayload `json:"payload"`
 }
 
-// WebhooksDeliveriesGetDataPayload is part of what GET /company/v3/webhooks/deliveries/{id} answers.
-type WebhooksDeliveriesGetDataPayload struct {
+// WebhookDeliveryPayload is part of WebhookDelivery.
+type WebhookDeliveryPayload struct {
 	ID int64 `json:"id"`
 }
 
@@ -3386,29 +2398,9 @@ type WebhooksDeliveriesListParams struct {
 
 // WebhooksDeliveriesListResponse is part of what GET /company/v3/webhooks/deliveries answers.
 type WebhooksDeliveriesListResponse struct {
-	Data  []WebhooksDeliveriesListRow `json:"data"`
-	Links PageLinks                   `json:"links"`
-	Meta  PageMeta                    `json:"meta"`
-}
-
-// WebhooksDeliveriesListRow is part of what GET /company/v3/webhooks/deliveries answers.
-type WebhooksDeliveriesListRow struct {
-	ID             int64                             `json:"id"`
-	WebhookID      int64                             `json:"webhook_id"`
-	Event          string                            `json:"event"`
-	State          string                            `json:"state"`
-	Attempts       int64                             `json:"attempts"`
-	ResponseStatus int64                             `json:"response_status"`
-	FailureReason  *string                           `json:"failure_reason"`
-	OccurredAt     string                            `json:"occurred_at"`
-	NextAttemptAt  *string                           `json:"next_attempt_at"`
-	ProcessedAt    *string                           `json:"processed_at"`
-	Payload        *WebhooksDeliveriesListRowPayload `json:"payload"`
-}
-
-// WebhooksDeliveriesListRowPayload is part of what GET /company/v3/webhooks/deliveries answers.
-type WebhooksDeliveriesListRowPayload struct {
-	ID int64 `json:"id"`
+	Data  []WebhookDelivery `json:"data"`
+	Links PageLinks         `json:"links"`
+	Meta  PageMeta          `json:"meta"`
 }
 
 // WebhooksDeliveriesRedeliverResponse is part of what POST /company/v3/webhooks/deliveries/{id}/redeliver answers.

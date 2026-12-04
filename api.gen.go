@@ -668,8 +668,8 @@ func (n *Checklists) List(ctx context.Context, params *ChecklistsListParams, opt
 //
 // A refused page is answered where it was refused, so half a listing is never mistaken for the
 // whole of one. A cursor belongs to the filters it was issued under: change them and walk again.
-func (n *Checklists) ListAll(ctx context.Context, params *ChecklistsListParams, opts ...RequestOption) iter.Seq2[ChecklistsListRow, error] {
-	return func(yield func(ChecklistsListRow, error) bool) {
+func (n *Checklists) ListAll(ctx context.Context, params *ChecklistsListParams, opts ...RequestOption) iter.Seq2[Checklist, error] {
+	return func(yield func(Checklist, error) bool) {
 		walked := ChecklistsListParams{}
 
 		if params != nil {
@@ -681,7 +681,7 @@ func (n *Checklists) ListAll(ctx context.Context, params *ChecklistsListParams, 
 		for {
 			page, err := n.List(ctx, &walked, opts...)
 			if err != nil {
-				var none ChecklistsListRow
+				var none Checklist
 
 				yield(none, err)
 
@@ -796,8 +796,8 @@ func (n *Departments) List(ctx context.Context, params *DepartmentsListParams, o
 //
 // A refused page is answered where it was refused, so half a listing is never mistaken for the
 // whole of one. A cursor belongs to the filters it was issued under: change them and walk again.
-func (n *Departments) ListAll(ctx context.Context, params *DepartmentsListParams, opts ...RequestOption) iter.Seq2[DepartmentsListRow, error] {
-	return func(yield func(DepartmentsListRow, error) bool) {
+func (n *Departments) ListAll(ctx context.Context, params *DepartmentsListParams, opts ...RequestOption) iter.Seq2[Department, error] {
+	return func(yield func(Department, error) bool) {
 		walked := DepartmentsListParams{}
 
 		if params != nil {
@@ -809,7 +809,7 @@ func (n *Departments) ListAll(ctx context.Context, params *DepartmentsListParams
 		for {
 			page, err := n.List(ctx, &walked, opts...)
 			if err != nil {
-				var none DepartmentsListRow
+				var none Department
 
 				yield(none, err)
 
@@ -1006,8 +1006,8 @@ func (n *Documents) List(ctx context.Context, params *DocumentsListParams, opts 
 //
 // A refused page is answered where it was refused, so half a listing is never mistaken for the
 // whole of one. A cursor belongs to the filters it was issued under: change them and walk again.
-func (n *Documents) ListAll(ctx context.Context, params *DocumentsListParams, opts ...RequestOption) iter.Seq2[DocumentsListRow, error] {
-	return func(yield func(DocumentsListRow, error) bool) {
+func (n *Documents) ListAll(ctx context.Context, params *DocumentsListParams, opts ...RequestOption) iter.Seq2[Document, error] {
+	return func(yield func(Document, error) bool) {
 		walked := DocumentsListParams{}
 
 		if params != nil {
@@ -1019,7 +1019,7 @@ func (n *Documents) ListAll(ctx context.Context, params *DocumentsListParams, op
 		for {
 			page, err := n.List(ctx, &walked, opts...)
 			if err != nil {
-				var none DocumentsListRow
+				var none Document
 
 				yield(none, err)
 
@@ -1238,8 +1238,8 @@ func (n *Locations) List(ctx context.Context, params *LocationsListParams, opts 
 //
 // A refused page is answered where it was refused, so half a listing is never mistaken for the
 // whole of one. A cursor belongs to the filters it was issued under: change them and walk again.
-func (n *Locations) ListAll(ctx context.Context, params *LocationsListParams, opts ...RequestOption) iter.Seq2[LocationsListRow, error] {
-	return func(yield func(LocationsListRow, error) bool) {
+func (n *Locations) ListAll(ctx context.Context, params *LocationsListParams, opts ...RequestOption) iter.Seq2[Location, error] {
+	return func(yield func(Location, error) bool) {
 		walked := LocationsListParams{}
 
 		if params != nil {
@@ -1251,7 +1251,7 @@ func (n *Locations) ListAll(ctx context.Context, params *LocationsListParams, op
 		for {
 			page, err := n.List(ctx, &walked, opts...)
 			if err != nil {
-				var none LocationsListRow
+				var none Location
 
 				yield(none, err)
 
@@ -1518,8 +1518,8 @@ func (n *PayrollSingleAdjustments) List(ctx context.Context, params *PayrollSing
 //
 // A refused page is answered where it was refused, so half a listing is never mistaken for the
 // whole of one. A cursor belongs to the filters it was issued under: change them and walk again.
-func (n *PayrollSingleAdjustments) ListAll(ctx context.Context, params *PayrollSingleAdjustmentsListParams, opts ...RequestOption) iter.Seq2[PayrollSingleAdjustmentsListRow, error] {
-	return func(yield func(PayrollSingleAdjustmentsListRow, error) bool) {
+func (n *PayrollSingleAdjustments) ListAll(ctx context.Context, params *PayrollSingleAdjustmentsListParams, opts ...RequestOption) iter.Seq2[SingleAdjustment, error] {
+	return func(yield func(SingleAdjustment, error) bool) {
 		walked := PayrollSingleAdjustmentsListParams{}
 
 		if params != nil {
@@ -1531,7 +1531,7 @@ func (n *PayrollSingleAdjustments) ListAll(ctx context.Context, params *PayrollS
 		for {
 			page, err := n.List(ctx, &walked, opts...)
 			if err != nil {
-				var none PayrollSingleAdjustmentsListRow
+				var none SingleAdjustment
 
 				yield(none, err)
 
@@ -1619,8 +1619,8 @@ func (n *PermissionTemplates) List(ctx context.Context, params *PermissionTempla
 //
 // A refused page is answered where it was refused, so half a listing is never mistaken for the
 // whole of one. A cursor belongs to the filters it was issued under: change them and walk again.
-func (n *PermissionTemplates) ListAll(ctx context.Context, params *PermissionTemplatesListParams, opts ...RequestOption) iter.Seq2[PermissionTemplatesListRow, error] {
-	return func(yield func(PermissionTemplatesListRow, error) bool) {
+func (n *PermissionTemplates) ListAll(ctx context.Context, params *PermissionTemplatesListParams, opts ...RequestOption) iter.Seq2[PermissionTemplate, error] {
+	return func(yield func(PermissionTemplate, error) bool) {
 		walked := PermissionTemplatesListParams{}
 
 		if params != nil {
@@ -1632,7 +1632,7 @@ func (n *PermissionTemplates) ListAll(ctx context.Context, params *PermissionTem
 		for {
 			page, err := n.List(ctx, &walked, opts...)
 			if err != nil {
-				var none PermissionTemplatesListRow
+				var none PermissionTemplate
 
 				yield(none, err)
 
@@ -1748,8 +1748,8 @@ func (n *Positions) List(ctx context.Context, params *PositionsListParams, opts 
 //
 // A refused page is answered where it was refused, so half a listing is never mistaken for the
 // whole of one. A cursor belongs to the filters it was issued under: change them and walk again.
-func (n *Positions) ListAll(ctx context.Context, params *PositionsListParams, opts ...RequestOption) iter.Seq2[PositionsListRow, error] {
-	return func(yield func(PositionsListRow, error) bool) {
+func (n *Positions) ListAll(ctx context.Context, params *PositionsListParams, opts ...RequestOption) iter.Seq2[Position, error] {
+	return func(yield func(Position, error) bool) {
 		walked := PositionsListParams{}
 
 		if params != nil {
@@ -1761,7 +1761,7 @@ func (n *Positions) ListAll(ctx context.Context, params *PositionsListParams, op
 		for {
 			page, err := n.List(ctx, &walked, opts...)
 			if err != nil {
-				var none PositionsListRow
+				var none Position
 
 				yield(none, err)
 
@@ -2028,8 +2028,8 @@ func (n *Tasks) List(ctx context.Context, params *TasksListParams, opts ...Reque
 //
 // A refused page is answered where it was refused, so half a listing is never mistaken for the
 // whole of one. A cursor belongs to the filters it was issued under: change them and walk again.
-func (n *Tasks) ListAll(ctx context.Context, params *TasksListParams, opts ...RequestOption) iter.Seq2[TasksListRow, error] {
-	return func(yield func(TasksListRow, error) bool) {
+func (n *Tasks) ListAll(ctx context.Context, params *TasksListParams, opts ...RequestOption) iter.Seq2[Task, error] {
+	return func(yield func(Task, error) bool) {
 		walked := TasksListParams{}
 
 		if params != nil {
@@ -2041,7 +2041,7 @@ func (n *Tasks) ListAll(ctx context.Context, params *TasksListParams, opts ...Re
 		for {
 			page, err := n.List(ctx, &walked, opts...)
 			if err != nil {
-				var none TasksListRow
+				var none Task
 
 				yield(none, err)
 
@@ -2309,8 +2309,8 @@ func (n *UserFilters) List(ctx context.Context, params *UserFiltersListParams, o
 //
 // A refused page is answered where it was refused, so half a listing is never mistaken for the
 // whole of one. A cursor belongs to the filters it was issued under: change them and walk again.
-func (n *UserFilters) ListAll(ctx context.Context, params *UserFiltersListParams, opts ...RequestOption) iter.Seq2[UserFiltersListRow, error] {
-	return func(yield func(UserFiltersListRow, error) bool) {
+func (n *UserFilters) ListAll(ctx context.Context, params *UserFiltersListParams, opts ...RequestOption) iter.Seq2[UserFilter, error] {
+	return func(yield func(UserFilter, error) bool) {
 		walked := UserFiltersListParams{}
 
 		if params != nil {
@@ -2322,7 +2322,7 @@ func (n *UserFilters) ListAll(ctx context.Context, params *UserFiltersListParams
 		for {
 			page, err := n.List(ctx, &walked, opts...)
 			if err != nil {
-				var none UserFiltersListRow
+				var none UserFilter
 
 				yield(none, err)
 
@@ -2470,8 +2470,8 @@ func (n *UserRequests) List(ctx context.Context, params *UserRequestsListParams,
 //
 // A refused page is answered where it was refused, so half a listing is never mistaken for the
 // whole of one. A cursor belongs to the filters it was issued under: change them and walk again.
-func (n *UserRequests) ListAll(ctx context.Context, params *UserRequestsListParams, opts ...RequestOption) iter.Seq2[UserRequestsListRow, error] {
-	return func(yield func(UserRequestsListRow, error) bool) {
+func (n *UserRequests) ListAll(ctx context.Context, params *UserRequestsListParams, opts ...RequestOption) iter.Seq2[UserRequest, error] {
+	return func(yield func(UserRequest, error) bool) {
 		walked := UserRequestsListParams{}
 
 		if params != nil {
@@ -2483,7 +2483,7 @@ func (n *UserRequests) ListAll(ctx context.Context, params *UserRequestsListPara
 		for {
 			page, err := n.List(ctx, &walked, opts...)
 			if err != nil {
-				var none UserRequestsListRow
+				var none UserRequest
 
 				yield(none, err)
 
@@ -2653,8 +2653,8 @@ func (n *Users) List(ctx context.Context, params *UsersListParams, opts ...Reque
 //
 // A refused page is answered where it was refused, so half a listing is never mistaken for the
 // whole of one. A cursor belongs to the filters it was issued under: change them and walk again.
-func (n *Users) ListAll(ctx context.Context, params *UsersListParams, opts ...RequestOption) iter.Seq2[UsersListRow, error] {
-	return func(yield func(UsersListRow, error) bool) {
+func (n *Users) ListAll(ctx context.Context, params *UsersListParams, opts ...RequestOption) iter.Seq2[Employee, error] {
+	return func(yield func(Employee, error) bool) {
 		walked := UsersListParams{}
 
 		if params != nil {
@@ -2666,7 +2666,7 @@ func (n *Users) ListAll(ctx context.Context, params *UsersListParams, opts ...Re
 		for {
 			page, err := n.List(ctx, &walked, opts...)
 			if err != nil {
-				var none UsersListRow
+				var none Employee
 
 				yield(none, err)
 
@@ -2860,8 +2860,8 @@ func (n *Webhooks) List(ctx context.Context, params *WebhooksListParams, opts ..
 //
 // A refused page is answered where it was refused, so half a listing is never mistaken for the
 // whole of one. A cursor belongs to the filters it was issued under: change them and walk again.
-func (n *Webhooks) ListAll(ctx context.Context, params *WebhooksListParams, opts ...RequestOption) iter.Seq2[WebhooksListRow, error] {
-	return func(yield func(WebhooksListRow, error) bool) {
+func (n *Webhooks) ListAll(ctx context.Context, params *WebhooksListParams, opts ...RequestOption) iter.Seq2[WebhookEndpoint, error] {
+	return func(yield func(WebhookEndpoint, error) bool) {
 		walked := WebhooksListParams{}
 
 		if params != nil {
@@ -2873,7 +2873,7 @@ func (n *Webhooks) ListAll(ctx context.Context, params *WebhooksListParams, opts
 		for {
 			page, err := n.List(ctx, &walked, opts...)
 			if err != nil {
-				var none WebhooksListRow
+				var none WebhookEndpoint
 
 				yield(none, err)
 
@@ -3028,8 +3028,8 @@ func (n *WebhooksDeliveries) List(ctx context.Context, params *WebhooksDeliverie
 //
 // A refused page is answered where it was refused, so half a listing is never mistaken for the
 // whole of one. A cursor belongs to the filters it was issued under: change them and walk again.
-func (n *WebhooksDeliveries) ListAll(ctx context.Context, params *WebhooksDeliveriesListParams, opts ...RequestOption) iter.Seq2[WebhooksDeliveriesListRow, error] {
-	return func(yield func(WebhooksDeliveriesListRow, error) bool) {
+func (n *WebhooksDeliveries) ListAll(ctx context.Context, params *WebhooksDeliveriesListParams, opts ...RequestOption) iter.Seq2[WebhookDelivery, error] {
+	return func(yield func(WebhookDelivery, error) bool) {
 		walked := WebhooksDeliveriesListParams{}
 
 		if params != nil {
@@ -3041,7 +3041,7 @@ func (n *WebhooksDeliveries) ListAll(ctx context.Context, params *WebhooksDelive
 		for {
 			page, err := n.List(ctx, &walked, opts...)
 			if err != nil {
-				var none WebhooksDeliveriesListRow
+				var none WebhookDelivery
 
 				yield(none, err)
 

@@ -118,7 +118,7 @@ func record(row clockster.TimesheetsListRow) []string {
 	return append(held, worked, late, overworked)
 }
 
-func name(user clockster.TimesheetsListRowUser) string {
+func name(user clockster.EmployeeIdentity) string {
 	parts := []string{clockster.Deref(user.FirstName), clockster.Deref(user.LastName)}
 
 	return strings.TrimSpace(strings.Join(parts, " "))
