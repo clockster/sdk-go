@@ -1614,14 +1614,14 @@ type TimesheetsListResponse struct {
 // TimesheetsListRow is part of what GET /company/v3/timesheets answers.
 type TimesheetsListRow struct {
 	Date     string                     `json:"date"`
-	User     TimesheetsListRowUser      `json:"user"`
+	User     EmployeeIdentity           `json:"user"`
 	Planned  *TimesheetsListRowPlanned  `json:"planned"`
 	Actual   *TimesheetsListRowActual   `json:"actual"`
 	Variance *TimesheetsListRowVariance `json:"variance"`
 }
 
-// TimesheetsListRowUser is part of what GET /company/v3/timesheets answers.
-type TimesheetsListRowUser struct {
+// EmployeeIdentity is a shape the API names: every operation that answers one shares this type.
+type EmployeeIdentity struct {
 	ID         int64   `json:"id"`
 	ExternalID *string `json:"external_id"`
 	Code       *string `json:"code"`
@@ -2225,9 +2225,9 @@ type WebhooksCreateResponse struct {
 // WebhookEndpoint is a shape the API names: every operation that answers one shares this type.
 type WebhookEndpoint struct {
 	ID           int64               `json:"id"`
-	Title        string              `json:"title"`
+	Title        *string             `json:"title"`
 	URL          string              `json:"url"`
-	ContactEmail string              `json:"contact_email"`
+	ContactEmail *string             `json:"contact_email"`
 	Secret       string              `json:"secret"`
 	Events       []string            `json:"events"`
 	Auth         WebhookEndpointAuth `json:"auth"`
@@ -2341,11 +2341,11 @@ type WebhooksDeliveriesGetResponse struct {
 // WebhookDelivery is a shape the API names: every operation that answers one shares this type.
 type WebhookDelivery struct {
 	ID             int64                   `json:"id"`
-	WebhookID      int64                   `json:"webhook_id"`
+	WebhookID      *int64                  `json:"webhook_id"`
 	Event          string                  `json:"event"`
 	State          string                  `json:"state"`
 	Attempts       int64                   `json:"attempts"`
-	ResponseStatus int64                   `json:"response_status"`
+	ResponseStatus *int64                  `json:"response_status"`
 	FailureReason  *string                 `json:"failure_reason"`
 	OccurredAt     string                  `json:"occurred_at"`
 	NextAttemptAt  *string                 `json:"next_attempt_at"`
