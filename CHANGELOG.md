@@ -1,5 +1,97 @@
 # Changelog
 
+## 0.10.0
+
+### May break your build
+
+- A shape the API answers in several places is one type, named in the document, rather than a type
+  per place: a location is `Location` wherever it stands, a person in short `EmployeeShort`. The
+  names on the right are gone; a field that held one holds the type on the left, a pointer where it
+  may be null as before. The models hold 173 types where they held 260.
+
+| Now | Was |
+|---|---|
+| `Attachment` | `AttendanceListRowAttachment`, `ChecklistsGetDataAttachment`, `ChecklistsGetDataItemAttachment`, `ChecklistsListRowAttachment`, `ChecklistsListRowItemAttachment`, `DocumentsGetDataAttachment`, `DocumentsListRowAttachment` |
+| `Checklist` | `ChecklistsGetData`, `ChecklistsListRow` |
+| `ChecklistComment` | `ChecklistsGetDataComment`, `ChecklistsListRowComment` |
+| `ChecklistIssue` | `ChecklistsGetDataIssue`, `ChecklistsListRowIssue` |
+| `ChecklistItem` | `ChecklistsGetDataItem`, `ChecklistsListRowItem` |
+| `ChecklistManager` | `ChecklistsGetDataManager`, `ChecklistsListRowManager` |
+| `Department` | `DepartmentsGetData`, `DepartmentsListRow`, `UsersGetDataDepartment`, `UsersGetDataManagedDepartment`, `UsersListRowDepartment`, `UsersListRowManagedDepartment` |
+| `Document` | `DocumentsGetData`, `DocumentsListRow` |
+| `DocumentSignature` | `DocumentsGetDataSignature`, `DocumentsListRowSignature` |
+| `DocumentSigner` | `DocumentsGetDataSigner`, `DocumentsListRowSigner` |
+| `Employee` | `UsersGetData`, `UsersListRow` |
+| `EmployeeDismissal` | `UsersGetDataDismissal`, `UsersListRowDismissal` |
+| `EmployeeMeta` | `UsersGetDataMeta`, `UsersListRowMeta` |
+| `EmployeeShort` | `ChecklistsGetDataAuthor`, `ChecklistsGetDataCommentUser`, `ChecklistsGetDataItemUser`, `ChecklistsListRowAuthor`, `ChecklistsListRowCommentUser`, `ChecklistsListRowItemUser`, `TasksGetDataAuthor`, `TasksGetDataUser`, `TasksListRowAuthor`, `TasksListRowUser`, `UserRequestsListRowAuthor`, `UserRequestsListRowUser` |
+| `EntityRef` | `TimesheetsListRowPlannedDepartment`, `TimesheetsListRowPlannedLocation`, `TimesheetsListRowPlannedPosition`, `TimesheetsListRowPlannedShiftDepartment`, `TimesheetsListRowPlannedShiftLocation`, `TimesheetsListRowPlannedShiftPosition` |
+| `LaborContract` | `DocumentsGetDataLaborContract`, `DocumentsListRowLaborContract` |
+| `Location` | `AttendanceListRowLocation`, `LocationsGetData`, `LocationsListRow`, `UsersGetDataLocation`, `UsersGetDataManagedLocation`, `UsersListRowLocation`, `UsersListRowManagedLocation` |
+| `PageMeta` | `ChecklistsListMeta`, `PayrollPayslipsListMeta`, `TasksListMeta` |
+| `PayslipLine` | `PayrollPayslipsListRowAddition`, `PayrollPayslipsListRowAllowance`, `PayrollPayslipsListRowDeduction` |
+| `PermissionTemplate` | `PermissionTemplatesGetData`, `PermissionTemplatesListRow`, `UsersGetDataPermissionTemplate`, `UsersListRowPermissionTemplate` |
+| `Position` | `PositionsGetData`, `PositionsListRow`, `UsersGetDataPosition`, `UsersListRowPosition` |
+| `Schedule` | `SchedulesCreateRow`, `SchedulesGetData` |
+| `ScheduleShift` | `SchedulesCreateRowShift`, `SchedulesGetDataShift` |
+| `ScheduleUser` | `SchedulesCreateRowUser`, `SchedulesGetDataUser` |
+| `SingleAdjustment` | `PayrollSingleAdjustmentsCreateRow`, `PayrollSingleAdjustmentsListRow` |
+| `SingleAdjustmentUser` | `PayrollSingleAdjustmentsCreateRowUser`, `PayrollSingleAdjustmentsListRowUser` |
+| `Task` | `TasksGetData`, `TasksListRow` |
+| `TaskItem` | `TasksGetDataItem`, `TasksListRowItem` |
+| `UserFilter` | `UserFiltersGetData`, `UserFiltersListRow`, `UsersGetDataManagedUserFilter`, `UsersGetDataUserFilter`, `UsersListRowManagedUserFilter`, `UsersListRowUserFilter` |
+| `UserRequest` | `UserRequestsGetData`, `UserRequestsListRow` |
+| `UserRequestContent` | `UserRequestsGetDataContent`, `UserRequestsListRowContent` |
+| `UserRequestContentClockin` | `UserRequestsGetDataContentClockin`, `UserRequestsListRowContentClockin` |
+| `UserRequestPeriod` | `UserRequestsGetDataPeriod`, `UserRequestsListRowPeriod` |
+| `WebhookDelivery` | `WebhooksDeliveriesGetData`, `WebhooksDeliveriesListRow` |
+| `WebhookDeliveryPayload` | `WebhooksDeliveriesGetDataPayload`, `WebhooksDeliveriesListRowPayload` |
+| `WebhookEndpoint` | `WebhooksCreateData`, `WebhooksGetData`, `WebhooksListRow`, `WebhooksRotateSecretData`, `WebhooksUpdateData` |
+| `WebhookEndpointAuth` | `WebhooksCreateDataAuth`, `WebhooksGetDataAuth`, `WebhooksListRowAuth`, `WebhooksRotateSecretDataAuth`, `WebhooksUpdateDataAuth` |
+| `WebhookHealth` | `WebhooksCreateDataHealth`, `WebhooksGetDataHealth`, `WebhooksListRowHealth`, `WebhooksRotateSecretDataHealth`, `WebhooksUpdateDataHealth` |
+
+- `Ctc` and `LoanRepaid` on `PayrollPayslipsListRow`, `Value` on `PayslipLine`, and `KpiPlan` and
+  `KpiFact` on `Task` are `float64`.
+- One type for a card and its listing admits what either answers: `Start`, `End` and `Timezone` on
+  `Schedule`, `DateStart` and `DateEnd` on `UserRequestPeriod`, `Content` on `UserRequest`, and
+  `Payload` and `ProcessedAt` on `WebhookDelivery` are pointers. `Path` on `PageMeta` is `*string`,
+  `nil` on the listings of tasks, checklists and payslips.
+
+### Changed in this package
+
+- `WithUserAgent` names your integration ahead of this package rather than in its place: the
+  header is `acme-hr/1.4 clockster-go/0.10.0`, so the request log says which client made a call
+  either way. A blank value leaves `clockster-go/0.10.0` alone.
+
+### Changed in the API
+
+Reaches you whether or not you update this package.
+
+- Nothing the API answers changes; the document describes it anew. Each shape answered in several
+  places — 37 in all, from `Location` to `WebhookDelivery` — is named once in `components` and
+  referred to wherever it stands, through `oneOf` with `null` where the field may be null. A client
+  generated from it gets one type per entity rather than one per place.
+- The document now says what the API already answered: payslip amounts (`ctc`, `loan_repaid` and a
+  line's `value`) and a task's `kpi_plan` and `kpi_fact` are decimals; a leave's `start`, `end` and
+  `timezone` are `null` on `GET /schedules/{id}`, as on `POST /schedules`; `period.date_start` and
+  `period.date_end` may be `null` on `GET /user-requests/{id}`, as on `GET /user-requests`; and
+  `processed_at` is `null` on a delivery still pending.
+- A card and its listing share one shape, which admits what either answers: `meta.path` is
+  optional, as the listings of tasks, checklists and payslips answer none; on
+  `GET /user-requests/{id}`, `content` and its `clockins` are optional, and the listing's `user`,
+  `author`, `content.amount` and `content.currency_id` are described; and `payload` is optional on
+  `GET /webhooks/deliveries/{id}`.
+- A location, department or user filter inside another answer is described by its own shape, whose
+  `managers` is optional: absent there, as it always was.
+
+### New
+
+- `Location`, `Department` and `UserFilter` hold `Managers` wherever they stand; it is filled where
+  `include=managers` is asked for, on their own listings and cards.
+- The card's `UserRequest` holds the listing's `User` and `Author`, and its `UserRequestContent`
+  the listing's `Amount` and `CurrencyID`.
+- A doc comment on every named type and on the types inside one.
+
 ## 0.9.0
 
 ### May break your build

@@ -14,7 +14,10 @@ const DefaultBaseURL = "https://api.clockster.com"
 const DefaultTimeout = 30 * time.Second
 
 // Version is this package, as it goes out in the User-Agent.
-const Version = "0.9.0"
+const Version = "0.10.0"
+
+// agent is how this package names itself in the User-Agent, after any name an integration gives.
+const agent = "clockster-go/" + Version
 
 // ErrNoToken is what New answers without a key.
 var ErrNoToken = errors.New("clockster: a company API key is required, issued under Settings, API")
@@ -56,10 +59,10 @@ func WithTimeout(timeout time.Duration) Option {
 }
 
 // WithUserAgent names your integration in our request log, which is worth doing when several talk
-// to the same company. The default is clockster-go and this package's version.
+// to the same company. It is sent ahead of clockster-go and this package's version, which stay.
 func WithUserAgent(userAgent string) Option {
 	return func(t *transport) {
-		t.userAgent = userAgent
+		t.userAgent = strings.TrimSpace(strings.TrimSpace(userAgent) + " " + agent)
 	}
 }
 
@@ -86,7 +89,7 @@ func New(token string, opts ...Option) (*Client, error) {
 	held := &transport{
 		token:     token,
 		baseURL:   DefaultBaseURL,
-		userAgent: "clockster-go/" + Version,
+		userAgent: agent,
 		timeout:   DefaultTimeout,
 	}
 

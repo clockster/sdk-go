@@ -92,27 +92,37 @@ func TestCarriesTheTokenOnEveryCall(t *testing.T) {
 	}
 }
 
-func TestAnIntegrationCanNameItselfInstead(t *testing.T) {
-	seen := &[]call{}
-
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		*seen = append(*seen, call{headers: r.Header.Clone()})
-		io.WriteString(w, `{"data":[]}`)
-	}))
-
-	t.Cleanup(server.Close)
-
-	client, err := New("token", WithBaseURL(server.URL), WithUserAgent("acme-hr/1.4"))
-	if err != nil {
-		t.Fatalf("the client was refused: %v", err)
+func TestAnIntegrationNamesItselfAheadOfTheClient(t *testing.T) {
+	// A blank name is no name: the header is not left starting with a space.
+	cases := map[string]string{
+		"acme-hr/1.4":   "acme-hr/1.4 clockster-go/" + Version,
+		" acme-hr/1.4 ": "acme-hr/1.4 clockster-go/" + Version,
+		"":              "clockster-go/" + Version,
+		"   ":           "clockster-go/" + Version,
 	}
 
-	if _, err := client.Users.List(context.Background(), nil); err != nil {
-		t.Fatalf("the call was refused: %v", err)
-	}
+	for given, want := range cases {
+		seen := &[]call{}
 
-	if got := (*seen)[0].headers.Get("User-Agent"); got != "acme-hr/1.4" {
-		t.Fatalf("the client named itself %q", got)
+		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			*seen = append(*seen, call{headers: r.Header.Clone()})
+			io.WriteString(w, `{"data":[]}`)
+		}))
+
+		t.Cleanup(server.Close)
+
+		client, err := New("token", WithBaseURL(server.URL), WithUserAgent(given))
+		if err != nil {
+			t.Fatalf("the client was refused: %v", err)
+		}
+
+		if _, err := client.Users.List(context.Background(), nil); err != nil {
+			t.Fatalf("the call was refused: %v", err)
+		}
+
+		if got := (*seen)[0].headers.Get("User-Agent"); got != want {
+			t.Errorf("given %q, the client named itself %q", given, got)
+		}
 	}
 }
 
