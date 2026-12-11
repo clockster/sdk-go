@@ -714,7 +714,9 @@ func (n *Checklists) ListAll(ctx context.Context, params *ChecklistsListParams, 
 //
 // **Refused while anybody is in it** — 409, `department_in_use`.
 //
-// Once it goes, so do its managers, and there is no way to reconstruct who was in it.
+// Once it goes, so do its managers and any auto-scheduler configured for it; shifts that
+// auto-scheduler already built stay in the schedule. There is no way to reconstruct who
+// was in it.
 //
 // Move the people first, then delete. Somebody dismissed does not count as being in it.
 func (n *Departments) Delete(ctx context.Context, id int64, opts ...RequestOption) (*DepartmentsDeleteResponse, error) {
@@ -2533,6 +2535,10 @@ func (n *UserRequests) ListAll(ctx context.Context, params *UserRequestsListPara
 // **If a key is held by two people** — one who left and one hired since — the living one
 // is the one dismissed.
 //
+// **Dismissing an admin needs `access:write`** beside `users:write` (`full` covers both,
+// except through the MCP server, which never dismisses an admin): it takes away someone
+// who runs the company. A batch naming one without it dismisses nobody.
+//
 // What happens that you cannot see, and cannot undo:
 //
 //   - Their sessions end immediately and their phone is unpaired.
@@ -2709,9 +2715,12 @@ func (n *Users) ListAll(ctx context.Context, params *UsersListParams, opts ...Re
 // `managed_*` lists set what a person may do, so an item changing them needs
 // `access:write` beside `users:write` (`full` covers both, except through the MCP server,
 // which never sets them): any template or managed list sent, a role other than the one
-// held, or a new admin. Sending the role a person already has needs nothing more, so a
-// roster resend keeps working on `users:write`. These fields carry `x-clockster-scope` in
-// this document.
+// held, or a new admin. These fields carry `x-clockster-scope` in this document. Moving an
+// admin to another location adds it to what they manage, and a new `date_leave` dismisses
+// them the night after it passes, so both need `access:write` too; neither does for an
+// employee, and clearing `date_leave` never does. Sending the role, location and leaving
+// date a person already has needs nothing more, so a roster resend keeps working on
+// `users:write`.
 //
 // Managed scope narrows only an admin whose permission template cannot see every location,
 // department or grouping: they then see the people of what they manage. No managed
@@ -2802,6 +2811,10 @@ func (n *Webhooks) Delete(ctx context.Context, id int64, opts ...RequestOption) 
 // Get is GET /company/v3/webhooks/{id}.
 //
 // Read one webhook endpoint.
+//
+// `secret` is answered as on the listing: in full only to a `webhooks:write` or `full`
+// key and never through the MCP server; any other caller gets `****` and its last four
+// characters.
 func (n *Webhooks) Get(ctx context.Context, id int64, opts ...RequestOption) (*WebhooksGetResponse, error) {
 	var out WebhooksGetResponse
 
@@ -2825,9 +2838,11 @@ func (n *Webhooks) Get(ctx context.Context, id int64, opts ...RequestOption) (*W
 // run of failures did. Five consecutive permanent failures — a wrong address, refused
 // credentials — switch it off, as do twenty transient ones. `disabled_reason` says which.
 //
-// `secret` is answered in full because verifying a signature is impossible without it.
-// The credential we authenticate to the receiver *with* is not: `auth` names the scheme
-// and, for basic, the username, and never the password or bearer token.
+// `secret` is answered in full only to a key that may also replace it, `webhooks:write`
+// or `full`, and never through the MCP server: any other caller gets `****` and its last
+// four characters, enough to tell which secret is current. The credential we authenticate
+// to the receiver *with* is never answered: `auth` names the scheme and, for basic, the
+// username, and never the password or bearer token.
 func (n *Webhooks) List(ctx context.Context, params *WebhooksListParams, opts ...RequestOption) (*WebhooksListResponse, error) {
 	query := url.Values{}
 
@@ -2906,9 +2921,9 @@ func (n *Webhooks) ListAll(ctx context.Context, params *WebhooksListParams, opts
 //
 // Answers the endpoint with a new secret.
 //
-// **Send an `Idempotency-Key`.** The secret is shown once, so a retry after a lost
-// response would rotate a second time and leave you holding one that signs nothing — with
-// the header, the retry is answered with the secret the first call minted.
+// **Send an `Idempotency-Key`.** Without it, a retry after a lost response would rotate a
+// second time and leave you holding a secret that signs nothing — with the header, the
+// retry is answered with the secret the first call minted.
 //
 // Deliveries already queued are signed with whichever secret is current when they are
 // actually sent, so accept both for as long as your backlog can be deep — up to about a

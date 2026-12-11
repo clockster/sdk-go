@@ -2113,7 +2113,8 @@ type UsersUpsertUser struct {
 	DateHire Opt[string] `json:"date_hire,omitzero"`
 
 	// The day they leave or left, `YYYY-MM-DD`. Filled in for you on a dismissal that does not carry
-	// one.
+	// one. The night after it passes they are dismissed, so giving an admin a new one needs
+	// `access:write`.
 	DateLeave Opt[string] `json:"date_leave,omitzero"`
 
 	// Their date of birth, `YYYY-MM-DD`.
@@ -2137,7 +2138,8 @@ type UsersUpsertUser struct {
 	Responsibility Opt[string] `json:"responsibility,omitzero"`
 
 	// The location they are filed under, by id. Required on an item that may create someone —
-	// everybody belongs somewhere.
+	// everybody belongs somewhere. An admin manages the location they are moved to, so moving one
+	// needs `access:write`.
 	LocationID Opt[int64] `json:"location_id,omitzero"`
 
 	// Every other location they may work at, by id, beside the one they are filed under.
