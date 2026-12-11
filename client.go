@@ -14,7 +14,7 @@ const DefaultBaseURL = "https://api.clockster.com"
 const DefaultTimeout = 30 * time.Second
 
 // Version is this package, as it goes out in the User-Agent.
-const Version = "0.10.0"
+const Version = "0.10.1"
 
 // agent is how this package names itself in the User-Agent, after any name an integration gives.
 const agent = "clockster-go/" + Version
