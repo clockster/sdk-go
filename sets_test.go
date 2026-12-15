@@ -3,7 +3,9 @@
 package clockster
 
 import (
+	"encoding/json"
 	"slices"
+	"strings"
 	"testing"
 )
 
@@ -40,5 +42,34 @@ func TestOneResourceInsideAnotherSharesTheSet(t *testing.T) {
 	// `webhooks` and `webhooks/deliveries` name the same events, and the document says so once.
 	if !slices.Contains(WebhooksEventValues(), WebhooksEventTaskApproved) {
 		t.Fatal("the event names of a subscription and of a delivery filter are not one set")
+	}
+}
+
+func TestAnEventNameTakesAPlainString(t *testing.T) {
+	// The type is an alias, so a slice of strings written before it existed still compiles.
+	events := []string{"user.created", WebhooksEventTaskApproved}
+	body := WebhooksCreateBody{Events: events}
+
+	var first string = body.Events[0]
+
+	if first != WebhooksEventUserCreated {
+		t.Fatalf("the first event is %q", first)
+	}
+}
+
+func TestAnEventTheAPIAddedLaterReadsAsItself(t *testing.T) {
+	var delivery WebhookDelivery
+
+	if err := json.Unmarshal([]byte(`{"id":1,"webhook_id":2,"event":"invoice.paid","attempts":1}`), &delivery); err != nil {
+		t.Fatalf("a delivery of an unknown event was refused: %v", err)
+	}
+
+	if delivery.Event != "invoice.paid" || slices.Contains(WebhooksEventValues(), delivery.Event) {
+		t.Fatalf("the event read as %q", delivery.Event)
+	}
+
+	written, err := json.Marshal(delivery)
+	if err != nil || !strings.Contains(string(written), `"event":"invoice.paid"`) {
+		t.Fatalf("the event was written back as %s (%v)", written, err)
 	}
 }

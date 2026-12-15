@@ -2,10 +2,11 @@
 //
 // The output is committed, so an API change appears in review as the lines of the client it moves.
 //
-// Two files come out of it. models.gen.go holds a struct per shape the document describes: the
+// Four files come out of it. models.gen.go holds a struct per shape the document describes: the
 // components it names, and one per request body, query and answer besides. api.gen.go holds the
 // namespaces — clockster.Users.List(ctx, …) — the client fields that reach them, and an iterator
-// over every listing that pages on a cursor.
+// over every listing that pages on a cursor. sets.gen.go holds the closed sets of values, and
+// deprecated.gen.go the names earlier releases exported.
 //
 // Nothing here validates. A response is the JSON as it arrived, decoded into the shape the
 // document describes; a field the API adds tomorrow reaches the caller today rather than being
@@ -58,7 +59,9 @@ func main() {
 	endpoints := parse(doc)
 	tree := namespaceTree(endpoints)
 
-	reserved := append([]string{}, handWritten...)
+	checkLaterQuery(endpoints)
+
+	reserved := append(append([]string{}, handWritten...), deprecatedNames()...)
 
 	for _, node := range tree.all() {
 		reserved = append(reserved, node.typeName)
@@ -73,8 +76,9 @@ func main() {
 	write(modelsPath, modelsSource(m))
 	write(apiPath, apiSource(endpoints, tree))
 	write(setsPath, setsSource(m))
+	write(deprecatedPath, deprecatedSource(m))
 
-	fmt.Printf("%d operations, %d shapes, %d sets.\n", len(endpoints), len(m.order), len(m.sets))
+	fmt.Printf("%d operations, %d shapes, %d sets, %d deprecated names.\n", len(endpoints), len(m.order), len(m.sets), len(renamed))
 }
 
 func parse(doc *document) []*endpoint {
@@ -99,6 +103,22 @@ func parse(doc *document) []*endpoint {
 	})
 
 	return endpoints
+}
+
+// checkLaterQuery refuses an entry of laterQuery that names no operation with a query: it would
+// otherwise do nothing, and say nothing about it.
+func checkLaterQuery(endpoints []*endpoint) {
+	for id := range laterQuery {
+		found := false
+
+		for _, e := range endpoints {
+			found = found || (e.spec.ID == id && len(e.query) > 0)
+		}
+
+		if !found {
+			fail("%s is in laterQuery, and the document has no such operation with a query.", id)
+		}
+	}
 }
 
 // A group of operations, and the groups under it.

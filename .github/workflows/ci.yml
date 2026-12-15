@@ -58,4 +58,4 @@ jobs:
       # The committed client must be what the committed specification produces.
       - run: go run ./internal/cmd/generate
 
-      - run: git diff --exit-code -- models.gen.go api.gen.go || (echo '::error::The generated client is stale. Run `make generate`.' && exit 1)
+      - run: git diff --exit-code -- models.gen.go api.gen.go sets.gen.go deprecated.gen.go || (echo '::error::The generated client is stale. Run `make generate`.' && exit 1)

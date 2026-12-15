@@ -30,6 +30,8 @@ import (
 	"net/http"
 	"strings"
 	"time"
+
+	"github.com/clockster/sdk-go"
 )
 
 // The headers a delivery carries. Event names what happened and Delivery identifies the attempt,
@@ -75,8 +77,9 @@ type Event struct {
 	// ID is null on a trial delivery, which stands for no recorded event. Deduplicate on it: the
 	// same event may arrive twice.
 	ID *int64 `json:"id"`
-	// Event is what happened, e.g. "user.updated".
-	Event string `json:"event"`
+	// Event is what happened, e.g. clockster.WebhooksEventUserUpdated. The API adds events in
+	// minor releases, so a switch on it keeps a default branch.
+	Event clockster.WebhooksEvent `json:"event"`
 	// OccurredAt is when it happened, which may be long past on an event recorded late.
 	OccurredAt string `json:"occurred_at"`
 	// Data is the event's own body, left as it arrived: what it holds depends on Event.

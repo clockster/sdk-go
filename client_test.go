@@ -191,6 +191,29 @@ func TestPathParametersLandInThePath(t *testing.T) {
 	}
 }
 
+func TestAQueryAddedLaterLeavesTheMethodAsItWas(t *testing.T) {
+	client, seen := serve(t, 200, `{"data":{"id":7}}`, nil)
+
+	if _, err := client.UserRequests.Get(context.Background(), 7); err != nil {
+		t.Fatalf("the call was refused: %v", err)
+	}
+
+	_, err := client.UserRequests.GetWithParams(context.Background(), 7, &UserRequestsGetParams{
+		Include: []string{UserRequestsIncludeApprovers},
+	})
+	if err != nil {
+		t.Fatalf("the call was refused: %v", err)
+	}
+
+	if len((*seen)[0].query) != 0 || (*seen)[0].path != "/company/v3/user-requests/7" {
+		t.Fatalf("the call without a query went to %q with %v", (*seen)[0].path, (*seen)[0].query)
+	}
+
+	if got := (*seen)[1].query.Get("include"); got != "approvers" {
+		t.Fatalf("the relations asked for are %q", got)
+	}
+}
+
 func TestSendsAnIdempotencyKeyWhenAsked(t *testing.T) {
 	client, seen := serve(t, 201, `{"data":{"id":1}}`, nil)
 

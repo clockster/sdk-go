@@ -151,9 +151,23 @@ that is deliberate on the API's part — so a `status` we start answering with n
 code as the string it is, where a named type would have refused to hold it. Write against the set
 and read whatever arrives.
 
+The one set you also read is the name of a webhook event, so it has a type as well:
+`clockster.WebhooksEvent`, on a subscription's `Events`, a delivery's `Event`, the deliveries filter
+and `webhooks.Event`. It is an alias of `string`, so a plain string goes wherever it goes, and an
+event the API adds in a later release reads as itself. A switch on one keeps a default branch:
+
+```go
+switch delivery.Event {
+case clockster.WebhooksEventUserUpdated:
+	// …
+default:
+	// an event this version of the package does not name
+}
+```
+
 ## Paging
 
-Thirteen listings page on a cursor, and each has a `ListAll` beside its `List` that walks them:
+Sixteen listings page on a cursor, and each has a `ListAll` beside its `List` that walks them:
 
 ```go
 for user, err := range client.Users.ListAll(ctx, &clockster.UsersListParams{
@@ -198,10 +212,11 @@ cannot learn that it exists.
 
 ## Retries and idempotency
 
-Retry a 429 and a 5xx; do not retry a 4xx. A keyed write converges on what you meant rather than
-doubling anything, so a timed-out upsert is safe to send again. Four writes have no key of your own
-to match a second attempt against — a rota, a webhook endpoint, a rotated secret, a delivery sent
-again — and those take a header instead:
+This package retries nothing by itself; to retry, hand it a retrying `http.Client` with
+`WithHTTPClient`. Retry a 429 and a 5xx; do not retry a 4xx. A keyed write converges on what you
+meant rather than doubling anything, so a timed-out upsert is safe to send again. A write with no
+key of your own to match a second attempt against — a rota, a checklist, an uploaded file, a webhook
+endpoint, a delivery sent again — takes a header instead, and its method says so:
 
 ```go
 client.Schedules.Create(ctx, body, clockster.WithIdempotencyKey(attempt))
@@ -250,7 +265,8 @@ func handler(w http.ResponseWriter, r *http.Request) {
 
 Verify the bytes as received: re-serialising a parsed object does not reproduce what was signed.
 Answer 2xx quickly and do the work afterwards — a timeout is retried — and deduplicate on
-`event.ID`, since the same event may arrive twice.
+`event.ID`, since the same event may arrive twice. `event.Event` is a `clockster.WebhooksEvent`, and
+`event.Data` the event's own body as it arrived.
 
 ## Dates, times and numbers
 
@@ -275,9 +291,9 @@ The key is read per request, so rotating it does not need a new client.
 
 ## Generated from the document
 
-`models.gen.go` and `api.gen.go` are written by `internal/cmd/generate` from
-`openapi/company-v3.json`, and committed — an API change appears in review as the lines of the
-client it moves. To refresh:
+`models.gen.go`, `api.gen.go`, `sets.gen.go` and `deprecated.gen.go` are written by
+`internal/cmd/generate` from `openapi/company-v3.json`, and committed — an API change appears in
+review as the lines of the client it moves. To refresh:
 
 ```bash
 make spec generate check
@@ -286,14 +302,32 @@ make spec generate check
 A nightly job compares the committed document with the published one, so drift is noticed here
 rather than by you.
 
+A type the generator stops writing under its old name keeps that name as a deprecated alias:
+`renamed` in `internal/cmd/generate/deprecated.go` lists each one, reviewed by hand, and
+`deprecated.gen.go` is written from it. An operation that gains its first query parameter keeps the
+signature it shipped with: `laterQuery` in `internal/cmd/generate/api.go` lists it, and a
+`…WithParams` method beside it takes the query.
+
 ## Examples
 
 Two whole integrations live in [examples](examples): a roster sync in, a timesheet export out.
 
-## Versions
+## Compatibility
 
-This package follows its own semver, unrelated to the version of the API and to the other SDKs. A
-new API version would be a major release of this package rather than a second package.
+From 1.0.0 this package follows semantic versioning.
+
+- Within 1.x nothing you call or name is removed, and no type narrows. A type renamed in a later 1.x keeps its
+  old name as a deprecated alias until 2.0.
+- New operations, fields, parameters, enum values and webhook events arrive in minor releases. Code that switches
+  on an enum value or an event name keeps a default branch: the API adds values without a new major.
+- Raising the minimum Go version (now 1.24) ships in a minor release and is announced in the changelog.
+- Requests are not retried unless you turn retries on.
+- A webhook's `data` stays the object the API sends. Typed data, when it comes, arrives beside it without a break.
+- The API itself changes on the server: those changes reach you whether or not you update, and each release's
+  «Changed in the API» lists them.
+
+The version is this package's own, unrelated to the version of the API and to the other SDKs. A new
+API version would be a major release of this package rather than a second package.
 
 ## License
 

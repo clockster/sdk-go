@@ -50,6 +50,9 @@ type models struct {
 	// sets.go for what is written from them.
 	sets map[string][]string
 
+	// The entries of setFields that met their field.
+	setFieldsUsed map[string]bool
+
 	// One operation's shapes, so the same object under two keys of one answer is named once, and
 	// where the shape came from, for the comment above it.
 	scope  string
@@ -61,12 +64,13 @@ type models struct {
 
 func newModels(doc *document, reserved []string) *models {
 	m := &models{
-		doc:        doc,
-		blocks:     map[string]string{},
-		taken:      map[string]bool{},
-		shapes:     map[string]string{},
-		components: map[string]side{},
-		sets:       map[string][]string{},
+		doc:           doc,
+		blocks:        map[string]string{},
+		taken:         map[string]bool{},
+		shapes:        map[string]string{},
+		components:    map[string]side{},
+		sets:          map[string][]string{},
+		setFieldsUsed: map[string]bool{},
 	}
 
 	for _, name := range reserved {
@@ -279,6 +283,10 @@ func (m *models) stringType(sch *schema) gotype {
 
 		m.rememberSet(sch)
 
+		if typedSets[sch.Set] {
+			held.name = sch.Set
+		}
+
 		return held
 	}
 
@@ -432,7 +440,7 @@ func (m *models) componentComment(name string, s side) string {
 }
 
 func (m *models) fieldSource(parent, key string, sch *schema, required bool, s side, description string) []string {
-	held := m.typeOf(sch, childHint(parent, key), s)
+	held := m.setField(parent, key, m.typeOf(sch, childHint(parent, key), s))
 	written := render(held, required, s)
 	tag := key
 

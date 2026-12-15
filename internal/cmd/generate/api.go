@@ -8,6 +8,14 @@ import (
 
 const prefix = "company.v3."
 
+// Operations published without a query that gained one later. Each keeps the signature it shipped
+// with, and the method named with withParams beside it takes the query.
+var laterQuery = map[string]bool{
+	"company.v3.user-requests.show": true,
+}
+
+const withParams = "WithParams"
+
 const base = "/company/v3"
 
 // endpoint is one route, and everything the client needs to call it.
@@ -305,17 +313,61 @@ func (e *endpoint) doc() string {
 	return strings.Join(lines, "\n")
 }
 
-func (e *endpoint) source() string {
-	var out strings.Builder
-
-	answers := "error"
-
-	if e.returns != "" {
-		answers = fmt.Sprintf("(*%s, error)", e.returns)
+func (e *endpoint) answers() string {
+	if e.returns == "" {
+		return "error"
 	}
 
-	out.WriteString(e.doc() + "\n")
-	out.WriteString(fmt.Sprintf("func %s %s(%s) %s {\n", e.receiverSource(), e.name, strings.Join(e.arguments(), ", "), answers))
+	return fmt.Sprintf("(*%s, error)", e.returns)
+}
+
+func (e *endpoint) source() string {
+	if !laterQuery[e.spec.ID] {
+		return e.methodSource(e.name, e.doc())
+	}
+
+	full := e.name + withParams
+
+	doc := docComment(fmt.Sprintf("%s is %s with the query of %s %s, which %s was published without.",
+		full, e.name, e.method, e.path, e.name), "")
+
+	return e.keptSource(full) + "\n" + e.methodSource(full, strings.TrimSuffix(doc, "\n"))
+}
+
+// keptSource is the signature an operation shipped with before it took a query, which calls the
+// one that does.
+func (e *endpoint) keptSource(full string) string {
+	var (
+		args  []string
+		calls []string
+	)
+
+	for _, arg := range e.arguments() {
+		name, _, _ := strings.Cut(arg, " ")
+
+		switch name {
+		case "params":
+			calls = append(calls, "nil")
+
+			continue
+		case "opts":
+			calls = append(calls, "opts...")
+		default:
+			calls = append(calls, name)
+		}
+
+		args = append(args, arg)
+	}
+
+	return fmt.Sprintf("%s\n//\n// %s takes the query.\nfunc %s %s(%s) %s {\nreturn %s.%s(%s)\n}\n",
+		e.doc(), full, e.receiverSource(), e.name, strings.Join(args, ", "), e.answers(), e.receiver, full, strings.Join(calls, ", "))
+}
+
+func (e *endpoint) methodSource(name, doc string) string {
+	var out strings.Builder
+
+	out.WriteString(doc + "\n")
+	out.WriteString(fmt.Sprintf("func %s %s(%s) %s {\n", e.receiverSource(), name, strings.Join(e.arguments(), ", "), e.answers()))
 	out.WriteString(e.guards())
 	out.WriteString(e.querySource())
 	out.WriteString(e.callSource())

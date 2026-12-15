@@ -1,5 +1,98 @@
 # Changelog
 
+## 1.0.0
+
+The first stable release: from here this package follows semantic versioning, and a name it
+exports stays until 2.0.
+
+### Changed in this package
+
+- 1.0.0, and the promise that comes with it: the README's «Compatibility» says what a 1.x release
+  may and may not change. This package still retries nothing by itself; to retry, hand it a
+  retrying `http.Client` with `WithHTTPClient`.
+- Shapes the API now names have types of their own: `AttendanceOutcome`, `AttendanceRecord`,
+  `Company`, `DismissalReason`, `EmployeeRef`, `Payslip`, `PayslipPeriod`, `PayslipSalary`,
+  `TimesheetActual`, `TimesheetActualShift`, `TimesheetDay`, `TimesheetPageMeta`, `TimesheetPlan`,
+  `TimesheetPlanShift`, `TimesheetVariance`, `UploadedFile` and `WebhookAuth`. New beside them:
+  `UserRequestApprover`, `UserRequestsGetParams` and `TasksDeleteResponse`.
+- The names they replace stay, as deprecated aliases until 2.0. An alias is the same type under a
+  second name, so code that names the old one compiles, and gopls and staticcheck point at the new
+  one.
+
+| Now | Was |
+|---|---|
+| `AttendanceOutcome` | `AttendanceRecordRow` |
+| `AttendanceRecord` | `AttendanceListRow` |
+| `Company` | `MeData` |
+| `DismissalReason` | `EmployeeDismissal` |
+| `EmployeeRef` | `PayrollPayslipsListRowUser`, `ScheduleUser`, `SingleAdjustmentUser` |
+| `Payslip` | `PayrollPayslipsListRow` |
+| `PayslipPeriod` | `PayrollPayslipsListRowPeriod` |
+| `PayslipSalary` | `PayrollPayslipsListRowSalary` |
+| `TimesheetActual` | `TimesheetsListRowActual` |
+| `TimesheetActualShift` | `TimesheetsListRowActualShift` |
+| `TimesheetDay` | `TimesheetsListRow` |
+| `TimesheetPageMeta` | `TimesheetsListMeta` |
+| `TimesheetPlan` | `TimesheetsListRowPlanned` |
+| `TimesheetPlanShift` | `TimesheetsListRowPlannedShift` |
+| `TimesheetVariance` | `TimesheetsListRowVariance` |
+| `UploadedFile` | `FilesUploadData` |
+| `WebhookAuth` | `WebhookEndpointAuth` |
+| `map[string]any` | `UserRequestContent`, `UserRequestContentClockin`, `WebhookDeliveryPayload` |
+
+- An alias keeps the name compiling, not every use of it: some of these types changed as well.
+  `Payslip`, `PayslipPeriod`, `TimesheetPlan`, `TimesheetPlanShift` and `TimesheetActualShift` have
+  fields that are now pointers (below). `UserRequestContent`, `UserRequestContentClockin` and
+  `WebhookDeliveryPayload` are objects with any keys, so `content.Type` reads as `content["type"]`.
+- Fields the API can answer as null are pointers, nil for null: read one with `clockster.Deref`,
+  which answers the zero value for nil, or check it for nil first.
+  - `Employee`: `LastName`, `Email`, `DateBirth`, `DateHire`, `Employment`, `Gender`,
+    `NationalID` and `Timezone`; `EmployeeMeta`: `BirthPlace` and `MaritalStatus`;
+    `EmployeeShort.LastName` and `ChecklistManager.LastName`.
+  - `Document`: `UserID` and `AuthorID` (`*int64`), `Name` and `UpdatedAt`;
+    `LaborContract.EstablishedPost`.
+  - `Task`: `DueDate`, `TimeStart`, `TimeEnd` and `Timezone`; `TaskItem.Order` (`*int64`).
+  - `Payslip`: `Ctc` and `TakeHome` (`*float64`), `AuthorID` (`*int64`) and `UpdatedAt`;
+    `PayslipPeriod.Month`.
+  - `TimesheetPlan`: `Start`, `End` and `Timezone`; `Start` and `End` on `TimesheetPlanShift` and
+    `ScheduleShift`; `In` and `Out` on `TimesheetActualShift`.
+  - `CreatedAt` and `UpdatedAt` on `Location`, `Department` and `Position`.
+- `UserRequest.ID` is `int64`. `UserRequest.Content` and `WebhookDelivery.Payload` are
+  `map[string]any`, nil where the answer leaves them out.
+- `Tasks.Delete(ctx, id)` deletes a task.
+- `clockster.WebhooksEvent` names a webhook event. It types `Events` on `WebhookEndpoint`,
+  `WebhooksCreateBody`, `WebhooksUpdateBody` and `WebhooksDeliveriesListParams`,
+  `WebhookDelivery.Event`, the rows of `Webhooks.Events.List` and `webhooks.Event.Event`, and
+  `WebhooksEventValues()` answers the events this version names. It is an alias of `string`, so
+  code that passes plain strings compiles as before and an event added later reads as itself.
+- `UserRequests.GetWithParams(ctx, id, params)` takes `include`, `UserRequestsIncludeApprovers`
+  among its values, and `UserRequest.Approvers` holds the answer. `UserRequests.Get(ctx, id)` keeps
+  the signature it shipped with.
+- `AttendanceListParams.UpdatedSince` and `AttendanceRecord.CreatedAt`. `Checklists.Create` and
+  `Files.Upload` say to send `WithIdempotencyKey`, which makes a retry of either safe.
+
+### Changed in the API
+
+Reaches you whether or not you update this package.
+
+- `updated_since` keeps its offset on every listing: `2026-12-01T10:00:00+05:00` now matches from 05:00 UTC,
+  where the offset used to be dropped. Users, locations, departments, positions and user filters now include the
+  rows changed in the very second you send, as the other listings already did.
+- `GET /attendance` takes `updated_since` and answers each mark's `created_at`, which is null for marks made
+  before 13 December 2026. Polling does not see a deleted manual mark.
+- `DELETE /tasks/{id}` deletes a task and sends `task.deleted`. A task that a request or a checklist issue owns
+  answers 409 `task_flow_owned`. A key with `tasks:write` may delete tasks.
+- `POST /checklists` and `POST /files` take an `Idempotency-Key`. Sending the same key with other fields, or with
+  another file, answers 409 `idempotency_key_reused`, as on the other writes that take the header.
+- `GET /user-requests` and `GET /user-requests/{id}` take `include=approvers`: who decides on the request, in
+  order, with each decision's `status` and `decided_at`.
+- Fields the API can answer as null are typed as nullable: the optional fields of an employee and their meta, a
+  document's person, author and name, a task's dates and times, a payslip's totals, a timesheet's times, and the
+  timestamps of locations, departments and positions. `UserRequest.id` is an integer. `UserRequest.content` and
+  `WebhookDelivery.payload` are objects with any keys.
+- `Employee.location` is null, not an object of nulls, for someone with no location, and an attendance row's
+  `user` is null for a dismissed employee.
+
 ## 0.10.1
 
 No type or method changes: the documentation this package carries says what the API now does.

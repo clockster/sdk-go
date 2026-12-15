@@ -11,6 +11,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/clockster/sdk-go"
 )
 
 const secret = "whsec_test"
@@ -183,5 +185,21 @@ func TestVerifyRequestReadsTheHeaders(t *testing.T) {
 
 	if event.Event != "attendance.recorded" {
 		t.Fatalf("the event read as %+v", event)
+	}
+}
+
+func TestAnEventAddedAfterThisPackageIsStillDelivered(t *testing.T) {
+	event, err := Verify(delivered(`{"id":10,"event":"invoice.paid","occurred_at":"2026-12-15T09:00:00+00:00","data":{}}`))
+	if err != nil {
+		t.Fatalf("a delivery of an event this package does not name was refused: %v", err)
+	}
+
+	switch event.Event {
+	case clockster.WebhooksEventUserUpdated:
+		t.Fatal("an unknown event matched a known one")
+	default:
+		if event.Event != "invoice.paid" {
+			t.Fatalf("the event read as %q", event.Event)
+		}
 	}
 }
