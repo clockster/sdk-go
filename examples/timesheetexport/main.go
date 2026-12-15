@@ -91,7 +91,7 @@ func month(held string) (string, string, error) {
 	return first.Format("2006-01-02"), first.AddDate(0, 1, -1).Format("2006-01-02"), nil
 }
 
-func record(row clockster.TimesheetsListRow) []string {
+func record(row clockster.TimesheetDay) []string {
 	held := []string{row.Date, clockster.Deref(row.User.ExternalID), name(row.User)}
 
 	// A day nobody was scheduled for answers null here rather than being left out of the listing,
@@ -99,7 +99,7 @@ func record(row clockster.TimesheetsListRow) []string {
 	if row.Planned == nil {
 		held = append(held, "", "", "")
 	} else {
-		held = append(held, row.Planned.Start, row.Planned.End, strconv.FormatInt(row.Planned.TimePlanned, 10))
+		held = append(held, clockster.Deref(row.Planned.Start), clockster.Deref(row.Planned.End), strconv.FormatInt(row.Planned.TimePlanned, 10))
 	}
 
 	worked := ""

@@ -6,8 +6,9 @@
 // `clockster.UsersRoleEmployee` is `"employee"` and drops into the field that takes it. The
 // fields stay strings, so a value the API starts answering with tomorrow reaches you as itself.
 //
-// Only what you send is ever closed. Every set here is on a query parameter or in a request body,
-// and none of them is in an answer.
+// Only what you send is ever closed. A set that is also read, such as an event name, has a type
+// too: an alias of string, so the fields typed with it take any string and hold a value added
+// after this package was built.
 
 package clockster
 
@@ -564,11 +565,13 @@ func UserFiltersIncludeValues() []string {
 	}
 }
 
-// UserRequestsInclude is what this field is allowed to be. One of "content", "user", "author".
+// UserRequestsInclude is what this field is allowed to be. One of "content", "user", "author",
+// "approvers".
 const (
-	UserRequestsIncludeContent = "content"
-	UserRequestsIncludeUser    = "user"
-	UserRequestsIncludeAuthor  = "author"
+	UserRequestsIncludeContent   = "content"
+	UserRequestsIncludeUser      = "user"
+	UserRequestsIncludeAuthor    = "author"
+	UserRequestsIncludeApprovers = "approvers"
 )
 
 // UserRequestsIncludeValues is every value of UserRequestsInclude, in the order the document names
@@ -578,6 +581,7 @@ func UserRequestsIncludeValues() []string {
 		UserRequestsIncludeContent,
 		UserRequestsIncludeUser,
 		UserRequestsIncludeAuthor,
+		UserRequestsIncludeApprovers,
 	}
 }
 
@@ -782,14 +786,19 @@ func WebhooksDeliveriesIncludeValues() []string {
 	}
 }
 
-// WebhooksEvent is what this field is allowed to be. One of "user.created", "user.updated",
-// "user.deleted", "user.restored", "user.purged", "location.created", "location.updated",
-// "location.deleted", "department.created", "department.updated", "department.deleted",
-// "position.created", "position.updated", "position.deleted", "task.created", "task.completed",
-// "task.approved", "task.rejected", "task.reopened", "task.deleted", "checklist.created",
-// "checklist.completed", "checklist.approved", "checklist.rejected", "checklist.deleted",
-// "document.signed", "document.rejected", "document.revoked", "document.annulled",
-// "payslip.approved", "payslip.deleted".
+// WebhooksEvent is one of the values WebhooksEventValues answers, or one the API added after this
+// package was built. An alias of string, so any string is one and a switch on it keeps a default
+// branch.
+type WebhooksEvent = string
+
+// The values of WebhooksEvent the document names: "user.created", "user.updated", "user.deleted",
+// "user.restored", "user.purged", "location.created", "location.updated", "location.deleted",
+// "department.created", "department.updated", "department.deleted", "position.created",
+// "position.updated", "position.deleted", "task.created", "task.completed", "task.approved",
+// "task.rejected", "task.reopened", "task.deleted", "checklist.created", "checklist.completed",
+// "checklist.approved", "checklist.rejected", "checklist.deleted", "document.signed",
+// "document.rejected", "document.revoked", "document.annulled", "payslip.approved",
+// "payslip.deleted".
 const (
 	WebhooksEventUserCreated        = "user.created"
 	WebhooksEventUserUpdated        = "user.updated"
@@ -825,8 +834,8 @@ const (
 )
 
 // WebhooksEventValues is every value of WebhooksEvent, in the order the document names them.
-func WebhooksEventValues() []string {
-	return []string{
+func WebhooksEventValues() []WebhooksEvent {
+	return []WebhooksEvent{
 		WebhooksEventUserCreated,
 		WebhooksEventUserUpdated,
 		WebhooksEventUserDeleted,

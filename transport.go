@@ -42,10 +42,10 @@ type formBody struct {
 type RequestOption func(*http.Header)
 
 // WithIdempotencyKey makes a retry of a write answer the first result rather than performing it
-// again. Four writes create something with nothing to match a second attempt against — a rota, a
-// webhook endpoint, a rotated secret, a delivery sent again — and the header is what makes those
-// safe to repeat. A key is remembered for 24 hours and belongs to the request it was first used
-// for.
+// again. The writes with nothing to match a second attempt against — a rota, a checklist, an
+// uploaded file, a webhook endpoint, a delivery sent again — say so, and the header is what makes
+// those safe to repeat. A key is remembered for 24 hours and belongs to the request it was first
+// used for.
 func WithIdempotencyKey(key string) RequestOption {
 	return WithHeader("Idempotency-Key", key)
 }

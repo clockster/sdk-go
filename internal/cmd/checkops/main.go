@@ -178,6 +178,12 @@ func walk(groups map[string]*group, iterators map[string]bool, name, prefix stri
 			continue
 		}
 
+		// A method that gained a query keeps its signature beside one ending WithParams, which takes
+		// the query; the two are one operation.
+		if base, ok := strings.CutSuffix(operation, "WithParams"); ok && contains(held.operations, base) {
+			continue
+		}
+
 		*reached = append(*reached, prefix+"."+operation+"()")
 	}
 

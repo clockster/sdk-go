@@ -371,10 +371,10 @@ func (c *Client) Me(ctx context.Context, opts ...RequestOption) (*MeResponse, er
 //
 // `status` is `in`, `out` or `break`, not the integer the column keeps.
 //
-// Late arrivals are the one thing to plan for: a device that was offline uploads what it
-// recorded earlier, so a mark can appear inside a window you have already read. Re-read
-// the last few days with overlap rather than paging strictly forward and never looking
-// back.
+// **Late marks are what `updated_since` is for.** A device that was offline uploads what it
+// recorded earlier, and a mark entered by hand is dated the day it is for, so either can
+// appear inside a window you have already read. Keep the window over the days that may
+// still change and pass the time of your last read: you get the marks written since.
 func (n *Attendance) List(ctx context.Context, params *AttendanceListParams, opts ...RequestOption) (*AttendanceListResponse, error) {
 	query := url.Values{}
 
@@ -387,6 +387,7 @@ func (n *Attendance) List(ctx context.Context, params *AttendanceListParams, opt
 		queryList(query, "locations", params.Locations)
 		queryList(query, "statuses", params.Statuses)
 		queryList(query, "sources", params.Sources)
+		queryOpt(query, "updated_since", params.UpdatedSince)
 		queryList(query, "include", params.Include)
 	}
 
@@ -413,8 +414,8 @@ func (n *Attendance) List(ctx context.Context, params *AttendanceListParams, opt
 //
 // A refused page is answered where it was refused, so half a listing is never mistaken for the
 // whole of one. A cursor belongs to the filters it was issued under: change them and walk again.
-func (n *Attendance) ListAll(ctx context.Context, params *AttendanceListParams, opts ...RequestOption) iter.Seq2[AttendanceListRow, error] {
-	return func(yield func(AttendanceListRow, error) bool) {
+func (n *Attendance) ListAll(ctx context.Context, params *AttendanceListParams, opts ...RequestOption) iter.Seq2[AttendanceRecord, error] {
+	return func(yield func(AttendanceRecord, error) bool) {
 		walked := AttendanceListParams{}
 
 		if params != nil {
@@ -426,7 +427,7 @@ func (n *Attendance) ListAll(ctx context.Context, params *AttendanceListParams, 
 		for {
 			page, err := n.List(ctx, &walked, opts...)
 			if err != nil {
-				var none AttendanceListRow
+				var none AttendanceRecord
 
 				yield(none, err)
 
@@ -519,11 +520,15 @@ func (n *Attendance) Record(ctx context.Context, body *AttendanceRecordBody, opt
 //
 // **Create only, so `exists` means nothing was applied.** A key already on file answers
 // `exists` with its id, whatever the row sent now says, so a resend after a timeout is
-// safe. A checklist nobody has touched yet is changed by deleting it and creating it again;
-// a missed one is rescheduled under a new `external_id`.
+// safe; with the first attempt's `Idempotency-Key` it answers `created` again, as that
+// attempt did. A checklist nobody has touched yet is changed by deleting it and creating it
+// again; a missed one is rescheduled under a new `external_id`.
 //
 // A new key's ids are checked against your company, and the flags left out stay off. The
 // answer lists every row, in the order sent, as `created` or `exists`.
+//
+// This write has nothing of your own to match a second attempt against, so a retry of it is
+// safe only with WithIdempotencyKey.
 func (n *Checklists) Create(ctx context.Context, body *ChecklistsCreateBody, opts ...RequestOption) (*ChecklistsCreateResponse, error) {
 	if body == nil {
 		return nil, errNoBody
@@ -1108,6 +1113,13 @@ func (n *Documents) Upsert(ctx context.Context, body *DocumentsUpsertBody, opts 
 //
 // `url` is signed and short-lived: read it, do not store it. Read the document again to
 // get a fresh one.
+//
+// **Send an `Idempotency-Key`.** A retry after a timeout stores the file a second time
+// unless the header marks it as the same attempt. A replay answers the first result as it
+// was, so its `url` may have expired; the `id` stays valid.
+//
+// This write has nothing of your own to match a second attempt against, so a retry of it is
+// safe only with WithIdempotencyKey.
 func (n *Files) Upload(ctx context.Context, form *FilesUploadForm, opts ...RequestOption) (*FilesUploadResponse, error) {
 	if form == nil || form.File == nil {
 		return nil, errNoFile
@@ -1372,8 +1384,8 @@ func (n *PayrollPayslips) List(ctx context.Context, params *PayrollPayslipsListP
 //
 // A refused page is answered where it was refused, so half a listing is never mistaken for the
 // whole of one. A cursor belongs to the filters it was issued under: change them and walk again.
-func (n *PayrollPayslips) ListAll(ctx context.Context, params *PayrollPayslipsListParams, opts ...RequestOption) iter.Seq2[PayrollPayslipsListRow, error] {
-	return func(yield func(PayrollPayslipsListRow, error) bool) {
+func (n *PayrollPayslips) ListAll(ctx context.Context, params *PayrollPayslipsListParams, opts ...RequestOption) iter.Seq2[Payslip, error] {
+	return func(yield func(Payslip, error) bool) {
 		walked := PayrollPayslipsListParams{}
 
 		if params != nil {
@@ -1385,7 +1397,7 @@ func (n *PayrollPayslips) ListAll(ctx context.Context, params *PayrollPayslipsLi
 		for {
 			page, err := n.List(ctx, &walked, opts...)
 			if err != nil {
-				var none PayrollPayslipsListRow
+				var none Payslip
 
 				yield(none, err)
 
@@ -1932,6 +1944,31 @@ func (n *Schedules) Get(ctx context.Context, id int64, opts ...RequestOption) (*
 	return &out, nil
 }
 
+// Delete is DELETE /company/v3/tasks/{id}.
+//
+// Delete a task.
+//
+// Deletes a task and its steps, and sends `task.deleted` the way a deletion in the web
+// application does.
+//
+// **A task a request or a checklist issue owns is refused** — 409, `task_flow_owned`. It is
+// settled where it came from.
+//
+// A `404` on a repeated delete means it is gone. Polling with `updated_since` cannot see a
+// deletion; `task.deleted` can.
+func (n *Tasks) Delete(ctx context.Context, id int64, opts ...RequestOption) (*TasksDeleteResponse, error) {
+	var out TasksDeleteResponse
+
+	if err := n.do(ctx, request{
+		method: http.MethodDelete,
+		path:   fmt.Sprintf("/company/v3/tasks/%d", id),
+	}, &out, opts); err != nil {
+		return nil, err
+	}
+
+	return &out, nil
+}
+
 // Get is GET /company/v3/tasks/{id}.
 //
 // Read one task.
@@ -2184,8 +2221,8 @@ func (n *Timesheets) List(ctx context.Context, params *TimesheetsListParams, opt
 //
 // A refused page is answered where it was refused, so half a listing is never mistaken for the
 // whole of one. A cursor belongs to the filters it was issued under: change them and walk again.
-func (n *Timesheets) ListAll(ctx context.Context, params *TimesheetsListParams, opts ...RequestOption) iter.Seq2[TimesheetsListRow, error] {
-	return func(yield func(TimesheetsListRow, error) bool) {
+func (n *Timesheets) ListAll(ctx context.Context, params *TimesheetsListParams, opts ...RequestOption) iter.Seq2[TimesheetDay, error] {
+	return func(yield func(TimesheetDay, error) bool) {
 		walked := TimesheetsListParams{}
 
 		if params != nil {
@@ -2197,7 +2234,7 @@ func (n *Timesheets) ListAll(ctx context.Context, params *TimesheetsListParams, 
 		for {
 			page, err := n.List(ctx, &walked, opts...)
 			if err != nil {
-				var none TimesheetsListRow
+				var none TimesheetDay
 
 				yield(none, err)
 
@@ -2382,13 +2419,28 @@ func (n *UserFilters) Upsert(ctx context.Context, body *UserFiltersUpsertBody, o
 // Read one request.
 //
 // Answers with `content`, unlike the listing: one row is one shape to make sense of, not a
-// hundred.
+// hundred. `include` takes the listing's values, and `content` adds nothing here.
+//
+// GetWithParams takes the query.
 func (n *UserRequests) Get(ctx context.Context, id int64, opts ...RequestOption) (*UserRequestsGetResponse, error) {
+	return n.GetWithParams(ctx, id, nil, opts...)
+}
+
+// GetWithParams is Get with the query of GET /company/v3/user-requests/{id}, which Get was
+// published without.
+func (n *UserRequests) GetWithParams(ctx context.Context, id int64, params *UserRequestsGetParams, opts ...RequestOption) (*UserRequestsGetResponse, error) {
+	query := url.Values{}
+
+	if params != nil {
+		queryList(query, "include", params.Include)
+	}
+
 	var out UserRequestsGetResponse
 
 	if err := n.do(ctx, request{
 		method: http.MethodGet,
 		path:   fmt.Sprintf("/company/v3/user-requests/%d", id),
+		query:  query,
 	}, &out, opts); err != nil {
 		return nil, err
 	}
@@ -2407,9 +2459,10 @@ func (n *UserRequests) Get(ctx context.Context, id int64, opts ...RequestOption)
 // clock-in correction: somebody forgot to punch, a manager approved the fix, and the
 // attendance for those days changed after the fact. Only 48 per cent of those are approved
 // within three days of the day they correct, and a third reach back more than a week — so
-// a caller that pulled a timesheet last week cannot assume it still holds. Attendance
-// carries no timestamps of its own, which makes this listing paged on `updated_since` the
-// only signal that anything has moved.
+// a caller that pulled a timesheet last week cannot assume it still holds. The marks an
+// approved correction adds are answered by `GET /company/v3/attendance` with
+// `updated_since`; a leave or a schedule change approved here adds none, so this listing
+// paged on `updated_since` is the signal that those moved.
 //
 // `period` is the field that makes that usable: the span of days a request concerns,
 // wherever its kind happens to keep them. A clock-in correction keeps them inside the
@@ -2431,6 +2484,16 @@ func (n *UserRequests) Get(ctx context.Context, id int64, opts ...RequestOption)
 //
 // `content` is behind `include=content`: its shape depends on the kind, and one schema
 // describes one shape everywhere else on this surface.
+//
+// `include=approvers` adds who decides, in the order the request waits on them: each
+// person with their `status` — `pending`, `accepted`, `rejected`, or `skipped` for one who
+// could no longer decide — and `decided_at`, when the current decision was taken, null
+// until there is one. Saving a request again starts the round over, every turn back to
+// `pending`, or `skipped` for one who can no longer decide. A decision that does not
+// settle the request leaves its `updated_at` where it was, so `updated_since` brings the
+// approvers back once it is accepted or rejected, with every decision in place. A company
+// that accepts requests automatically shows every approver accepted at the moment of
+// filing, or of the signature its statement waited for.
 //
 // **Reading only.** Creating a request enters a workflow — approval routes resolve,
 // approvers are notified, tasks are spawned — and approving one is a person's decision that

@@ -16,6 +16,44 @@ import (
 // and a value the API starts answering with tomorrow still reaches the caller as itself — which is
 // safe precisely because only what you send is ever a closed set: every one of these is on a query
 // parameter or in a request body, and none is in an answer.
+//
+// A set a caller also reads, such as an event name, gets a type as well: an alias of string, so
+// every field typed with it still takes and holds any string, and an added value reads as itself.
+
+// Sets written with a type of their own, by the name the document gives each.
+var typedSets = map[string]bool{
+	"WebhooksEvent": true,
+}
+
+// Fields that hold a value of a typed set where the document says only `string`, by the Go type
+// that holds the field and its JSON key.
+var setFields = map[string]string{
+	"WebhookDelivery.event":           "WebhooksEvent",
+	"WebhookEndpoint.events":          "WebhooksEvent",
+	"WebhooksEventsListResponse.data": "WebhooksEvent",
+}
+
+// setField types a field the document leaves a bare string with the set setFields names for it.
+func (m *models) setField(parent, key string, held gotype) gotype {
+	set, ok := setFields[parent+"."+key]
+	if !ok {
+		return held
+	}
+
+	m.setFieldsUsed[parent+"."+key] = true
+
+	switch held.name {
+	case "string":
+		held.name = set
+	case "[]string":
+		held.name = "[]" + set
+	default:
+		fail("%s.%s is %s, which setFields cannot type as %s. If the document types it now, drop the entry.",
+			parent, key, held.name, set)
+	}
+
+	return held
+}
 
 // rememberSet records a set met while walking, under the name the document gives it.
 func (m *models) rememberSet(sch *schema) {
@@ -57,12 +95,25 @@ func setsSource(m *models) string {
 // ` + "`clockster.UsersRoleEmployee`" + ` is ` + "`\"employee\"`" + ` and drops into the field that takes it. The
 // fields stay strings, so a value the API starts answering with tomorrow reaches you as itself.
 //
-// Only what you send is ever closed. Every set here is on a query parameter or in a request body,
-// and none of them is in an answer.
+// Only what you send is ever closed. A set that is also read, such as an event name, has a type
+// too: an alias of string, so the fields typed with it take any string and hold a value added
+// after this package was built.
 
 package clockster
 
 `
+
+	for name := range typedSets {
+		if _, ok := m.sets[name]; !ok {
+			fail("%s is in typedSets, and the document names no such set.", name)
+		}
+	}
+
+	for field := range setFields {
+		if !m.setFieldsUsed[field] {
+			fail("%s is in setFields, and the document has no such field.", field)
+		}
+	}
 
 	names := make([]string, 0, len(m.sets))
 
@@ -108,7 +159,17 @@ func setSource(m *models, name string, values []string) string {
 
 	var out strings.Builder
 
-	out.WriteString(docComment(name+" is what this field is allowed to be. One of "+strings.Join(written, ", ")+".", ""))
+	listed, said := "[]string", name+" is what this field is allowed to be. One of "
+
+	if typedSets[name] {
+		out.WriteString(docComment(name+" is one of the values "+name+"Values answers, or one the API added after this "+
+			"package was built. An alias of string, so any string is one and a switch on it keeps a default branch.", ""))
+		out.WriteString("type " + name + " = string\n\n")
+
+		listed, said = "[]"+name, "The values of "+name+" the document names: "
+	}
+
+	out.WriteString(docComment(said+strings.Join(written, ", ")+".", ""))
 	out.WriteString("const (\n")
 
 	for index, constant := range constants {
@@ -117,7 +178,7 @@ func setSource(m *models, name string, values []string) string {
 
 	out.WriteString(")\n\n")
 	out.WriteString(docComment(name+"Values is every value of "+name+", in the order the document names them.", ""))
-	out.WriteString("func " + name + "Values() []string {\n\treturn []string{\n")
+	out.WriteString("func " + name + "Values() " + listed + " {\n\treturn " + listed + "{\n")
 
 	for _, constant := range constants {
 		out.WriteString("\t\t" + constant + ",\n")
