@@ -59,3 +59,39 @@ jobs:
       - run: go run ./internal/cmd/generate
 
       - run: git diff --exit-code -- models.gen.go api.gen.go sets.gen.go deprecated.gen.go || (echo '::error::The generated client is stale. Run `make generate`.' && exit 1)
+
+  compat:
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    steps:
+      # The whole history and its tags: the base is the last v* tag HEAD reaches.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.27'
+
+      - run: go install golang.org/x/exp/cmd/gorelease@v0.0.0-20261216152054-b7a3c825e62f
+
+      # A change that breaks code built against the last release fails, unless Version raises the
+      # major. gorelease reads the base from the module proxy.
+      - name: Compare the API with the last release
+        run: |
+          base="$(git describe --tags --abbrev=0 --match 'v*')"
+          declared="$(grep -oE 'Version = "[^"]+"' client.go | cut -d'"' -f2)"
+          status=0
+
+          report="$("$(go env GOPATH)/bin/gorelease" -base="$base" 2>&1)" || status=$?
+
+          printf '### API against %s\n\n```\n%s\n```\n' "$base" "$report" | tee -a "$GITHUB_STEP_SUMMARY"
+
+          if [ "$status" -ne 0 ]; then
+            if [ "${declared%%.*}" -gt "$(echo "${base#v}" | cut -d. -f1)" ]; then
+              echo "::notice::Breaking changes against $base are allowed: $declared raises the major version."
+            else
+              echo "::error::Breaking changes against $base. Undo them, or raise the major version."
+              exit 1
+            fi
+          fi
