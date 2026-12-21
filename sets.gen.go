@@ -587,6 +587,43 @@ func UserRequestsIncludeValues() []string {
 	}
 }
 
+// UserRequestsLeaveType is what this field is allowed to be. One of "annual", "unpaid", "sick",
+// "unpaid_sick", "maternity", "paternity", "special", "partial_day", "day_off", "compensatory",
+// "personal", "emergency".
+const (
+	UserRequestsLeaveTypeAnnual       = "annual"
+	UserRequestsLeaveTypeUnpaid       = "unpaid"
+	UserRequestsLeaveTypeSick         = "sick"
+	UserRequestsLeaveTypeUnpaidSick   = "unpaid_sick"
+	UserRequestsLeaveTypeMaternity    = "maternity"
+	UserRequestsLeaveTypePaternity    = "paternity"
+	UserRequestsLeaveTypeSpecial      = "special"
+	UserRequestsLeaveTypePartialDay   = "partial_day"
+	UserRequestsLeaveTypeDayOff       = "day_off"
+	UserRequestsLeaveTypeCompensatory = "compensatory"
+	UserRequestsLeaveTypePersonal     = "personal"
+	UserRequestsLeaveTypeEmergency    = "emergency"
+)
+
+// UserRequestsLeaveTypeValues is every value of UserRequestsLeaveType, in the order the document
+// names them.
+func UserRequestsLeaveTypeValues() []string {
+	return []string{
+		UserRequestsLeaveTypeAnnual,
+		UserRequestsLeaveTypeUnpaid,
+		UserRequestsLeaveTypeSick,
+		UserRequestsLeaveTypeUnpaidSick,
+		UserRequestsLeaveTypeMaternity,
+		UserRequestsLeaveTypePaternity,
+		UserRequestsLeaveTypeSpecial,
+		UserRequestsLeaveTypePartialDay,
+		UserRequestsLeaveTypeDayOff,
+		UserRequestsLeaveTypeCompensatory,
+		UserRequestsLeaveTypePersonal,
+		UserRequestsLeaveTypeEmergency,
+	}
+}
+
 // UserRequestsStatus is what this field is allowed to be. One of "pending", "accepted",
 // "rejected", "cancelled", "approval", "execution", "signing".
 const (
@@ -800,39 +837,44 @@ type WebhooksEvent = string
 // "task.rejected", "task.reopened", "task.deleted", "checklist.created", "checklist.completed",
 // "checklist.approved", "checklist.rejected", "checklist.deleted", "document.signed",
 // "document.rejected", "document.revoked", "document.annulled", "payslip.approved",
-// "payslip.deleted".
+// "payslip.deleted", "user_request.created", "user_request.approved", "user_request.rejected",
+// "user_request.cancelled".
 const (
-	WebhooksEventUserCreated        = "user.created"
-	WebhooksEventUserUpdated        = "user.updated"
-	WebhooksEventUserDeleted        = "user.deleted"
-	WebhooksEventUserRestored       = "user.restored"
-	WebhooksEventUserPurged         = "user.purged"
-	WebhooksEventLocationCreated    = "location.created"
-	WebhooksEventLocationUpdated    = "location.updated"
-	WebhooksEventLocationDeleted    = "location.deleted"
-	WebhooksEventDepartmentCreated  = "department.created"
-	WebhooksEventDepartmentUpdated  = "department.updated"
-	WebhooksEventDepartmentDeleted  = "department.deleted"
-	WebhooksEventPositionCreated    = "position.created"
-	WebhooksEventPositionUpdated    = "position.updated"
-	WebhooksEventPositionDeleted    = "position.deleted"
-	WebhooksEventTaskCreated        = "task.created"
-	WebhooksEventTaskCompleted      = "task.completed"
-	WebhooksEventTaskApproved       = "task.approved"
-	WebhooksEventTaskRejected       = "task.rejected"
-	WebhooksEventTaskReopened       = "task.reopened"
-	WebhooksEventTaskDeleted        = "task.deleted"
-	WebhooksEventChecklistCreated   = "checklist.created"
-	WebhooksEventChecklistCompleted = "checklist.completed"
-	WebhooksEventChecklistApproved  = "checklist.approved"
-	WebhooksEventChecklistRejected  = "checklist.rejected"
-	WebhooksEventChecklistDeleted   = "checklist.deleted"
-	WebhooksEventDocumentSigned     = "document.signed"
-	WebhooksEventDocumentRejected   = "document.rejected"
-	WebhooksEventDocumentRevoked    = "document.revoked"
-	WebhooksEventDocumentAnnulled   = "document.annulled"
-	WebhooksEventPayslipApproved    = "payslip.approved"
-	WebhooksEventPayslipDeleted     = "payslip.deleted"
+	WebhooksEventUserCreated          = "user.created"
+	WebhooksEventUserUpdated          = "user.updated"
+	WebhooksEventUserDeleted          = "user.deleted"
+	WebhooksEventUserRestored         = "user.restored"
+	WebhooksEventUserPurged           = "user.purged"
+	WebhooksEventLocationCreated      = "location.created"
+	WebhooksEventLocationUpdated      = "location.updated"
+	WebhooksEventLocationDeleted      = "location.deleted"
+	WebhooksEventDepartmentCreated    = "department.created"
+	WebhooksEventDepartmentUpdated    = "department.updated"
+	WebhooksEventDepartmentDeleted    = "department.deleted"
+	WebhooksEventPositionCreated      = "position.created"
+	WebhooksEventPositionUpdated      = "position.updated"
+	WebhooksEventPositionDeleted      = "position.deleted"
+	WebhooksEventTaskCreated          = "task.created"
+	WebhooksEventTaskCompleted        = "task.completed"
+	WebhooksEventTaskApproved         = "task.approved"
+	WebhooksEventTaskRejected         = "task.rejected"
+	WebhooksEventTaskReopened         = "task.reopened"
+	WebhooksEventTaskDeleted          = "task.deleted"
+	WebhooksEventChecklistCreated     = "checklist.created"
+	WebhooksEventChecklistCompleted   = "checklist.completed"
+	WebhooksEventChecklistApproved    = "checklist.approved"
+	WebhooksEventChecklistRejected    = "checklist.rejected"
+	WebhooksEventChecklistDeleted     = "checklist.deleted"
+	WebhooksEventDocumentSigned       = "document.signed"
+	WebhooksEventDocumentRejected     = "document.rejected"
+	WebhooksEventDocumentRevoked      = "document.revoked"
+	WebhooksEventDocumentAnnulled     = "document.annulled"
+	WebhooksEventPayslipApproved      = "payslip.approved"
+	WebhooksEventPayslipDeleted       = "payslip.deleted"
+	WebhooksEventUserRequestCreated   = "user_request.created"
+	WebhooksEventUserRequestApproved  = "user_request.approved"
+	WebhooksEventUserRequestRejected  = "user_request.rejected"
+	WebhooksEventUserRequestCancelled = "user_request.cancelled"
 )
 
 // WebhooksEventValues is every value of WebhooksEvent, in the order the document names them.
@@ -869,5 +911,9 @@ func WebhooksEventValues() []WebhooksEvent {
 		WebhooksEventDocumentAnnulled,
 		WebhooksEventPayslipApproved,
 		WebhooksEventPayslipDeleted,
+		WebhooksEventUserRequestCreated,
+		WebhooksEventUserRequestApproved,
+		WebhooksEventUserRequestRejected,
+		WebhooksEventUserRequestCancelled,
 	}
 }

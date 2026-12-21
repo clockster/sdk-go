@@ -1105,7 +1105,9 @@ func (n *Documents) Upsert(ctx context.Context, body *DocumentsUpsertBody, opts 
 // is not JSON.
 //
 // It answers an `id`. That id is what `POST /company/v3/documents/upsert` takes as
-// `file_id`; until a document claims it the file belongs to nothing.
+// `file_id` and `POST /company/v3/user-requests` takes in `file_ids`; until one of them
+// claims it the file belongs to nothing. A key may upload under `documents:write` or under
+// `user-requests:write`.
 //
 // Up to 10 MB. `pdf`, `doc`, `docx`, `xls`, `xlsx`, `jpg`, `jpeg`, `png` — the content is
 // checked, not just the extension. `name` is optional and defaults to the uploaded
@@ -2414,6 +2416,127 @@ func (n *UserFilters) Upsert(ctx context.Context, body *UserFiltersUpsertBody, o
 	return &out, nil
 }
 
+// Approve is POST /company/v3/user-requests/{id}/approve.
+//
+// Approve a request.
+//
+// Accepts the request as the approver whose turn it is. The last approval carries it out:
+// the leave's schedule is written and the balance drawn on, and the employee is told.
+//
+// **Only the approver it waits on may decide**, and only while they still may: one who was
+// dismissed or lost the right answers `409`, `not_approvers_turn`, as does anyone else on
+// the list. A leave request only — another kind answers `409`,
+// `user_request_type_unsupported`. One that is closed answers `user_request_closed`, one
+// whose statement is unsigned `user_request_awaiting_signature`, and a `partial_day` whose
+// date the employee no longer works `no_work_schedule`.
+//
+// The request's history shows the approver's decision with the key named beside it.
+// Needs `approvals:write`, which no agent connected through MCP is given.
+//
+// This write has nothing of your own to match a second attempt against, so a retry of it is
+// safe only with WithIdempotencyKey.
+func (n *UserRequests) Approve(ctx context.Context, id int64, body *UserRequestsApproveBody, opts ...RequestOption) (*UserRequestsApproveResponse, error) {
+	if body == nil {
+		return nil, errNoBody
+	}
+
+	var out UserRequestsApproveResponse
+
+	if err := n.do(ctx, request{
+		method: http.MethodPost,
+		path:   fmt.Sprintf("/company/v3/user-requests/%d/approve", id),
+		body:   body,
+	}, &out, opts); err != nil {
+		return nil, err
+	}
+
+	return &out, nil
+}
+
+// Cancel is POST /company/v3/user-requests/{id}/cancel.
+//
+// Cancel a request.
+//
+// Withdraws a pending leave request, as the employee may in the app, and releases a
+// statement waiting for their signature. Its history names the key.
+//
+// Refused with `409` once every approver has accepted — `user_request_fully_approved`,
+// the request is being carried out — for a request already closed,
+// `user_request_closed`, and for another kind, `user_request_type_unsupported`.
+//
+// This write has nothing of your own to match a second attempt against, so a retry of it is
+// safe only with WithIdempotencyKey.
+func (n *UserRequests) Cancel(ctx context.Context, id int64, body *UserRequestsCancelBody, opts ...RequestOption) (*UserRequestsCancelResponse, error) {
+	if body == nil {
+		return nil, errNoBody
+	}
+
+	var out UserRequestsCancelResponse
+
+	if err := n.do(ctx, request{
+		method: http.MethodPost,
+		path:   fmt.Sprintf("/company/v3/user-requests/%d/cancel", id),
+		body:   body,
+	}, &out, opts); err != nil {
+		return nil, err
+	}
+
+	return &out, nil
+}
+
+// Create is POST /company/v3/user-requests.
+//
+// File a leave request.
+//
+// One request a call, filed as the employee would file it from the app: approvers are
+// notified, the approval round runs, and an approved leave writes its schedule and draws
+// on the balance as any other does.
+//
+// **The employee's approval route decides who takes part**, as the request form applies it:
+// its approvers in order — the employee left out of their own round — its observers, its
+// executors with their tasks, and whether the employee acknowledges the outcome. Where no
+// route covers the employee, or theirs names nobody else to approve, `approver_ids` names
+// who decides, in the order sent; each must be an admin who may manage requests and manages
+// the employee's location and department. Route approvers win over `approver_ids`, silently.
+//
+// **Where the route asks for a statement**, it is produced on filing. If the route holds the
+// approvers until the employee signs it, the request answers `awaiting_signature: true`
+// and nobody can decide until they do. A statement naming something the employee's profile
+// lacks, such as their position, answers `422` on `application_input`, which this call does
+// not take: fill the profile in the web application, then file again.
+//
+// `dates` is stored as the apps store it: a run of consecutive days as a period, scattered
+// ones as a list. A `partial_day` needs `start`, `end` and `timezone`, and a work schedule
+// on its date — `422` on `dates` otherwise.
+//
+// The request has no author: the key files it for the employee, and its history names the
+// key. A company that accepts requests automatically has every approver accept it at once:
+// it answers `accepted`, or `pending` while the route's executors work on their tasks, as
+// after a last approval.
+//
+// **Send an `Idempotency-Key`.** A request carries no key of yours, so a retry after a
+// timeout files it a second time unless the header marks it as the same attempt.
+//
+// This write has nothing of your own to match a second attempt against, so a retry of it is
+// safe only with WithIdempotencyKey.
+func (n *UserRequests) Create(ctx context.Context, body UserRequestsCreateBody, opts ...RequestOption) (*UserRequestsCreateResponse, error) {
+	if body == nil {
+		return nil, errNoBody
+	}
+
+	var out UserRequestsCreateResponse
+
+	if err := n.do(ctx, request{
+		method: http.MethodPost,
+		path:   "/company/v3/user-requests",
+		body:   body,
+	}, &out, opts); err != nil {
+		return nil, err
+	}
+
+	return &out, nil
+}
+
 // Get is GET /company/v3/user-requests/{id}.
 //
 // Read one request.
@@ -2495,9 +2618,11 @@ func (n *UserRequests) GetWithParams(ctx context.Context, id int64, params *User
 // that accepts requests automatically shows every approver accepted at the moment of
 // filing, or of the signature its statement waited for.
 //
-// **Reading only.** Creating a request enters a workflow — approval routes resolve,
-// approvers are notified, tasks are spawned — and approving one is a person's decision that
-// a dismissal application or a sick note gives weight to.
+// `awaiting_signature` is true while the employee has yet to sign the statement the request
+// produced: nobody can decide until they do, and it is cancelled once a week passes unsigned.
+//
+// **Leave requests are written here too**: `POST /company/v3/user-requests` files one, and
+// `approve`, `reject` and `cancel` move it. Every other kind is read only.
 func (n *UserRequests) List(ctx context.Context, params *UserRequestsListParams, opts ...RequestOption) (*UserRequestsListResponse, error) {
 	query := url.Values{}
 
@@ -2573,6 +2698,35 @@ func (n *UserRequests) ListAll(ctx context.Context, params *UserRequestsListPara
 			walked.Cursor = Set(*cursor)
 		}
 	}
+}
+
+// Reject is POST /company/v3/user-requests/{id}/reject.
+//
+// Reject a request.
+//
+// Rejects the request as the approver whose turn it is, and ends the round: nobody after
+// them is asked. The refusals are those of approving, `no_work_schedule` aside.
+//
+// Needs `approvals:write`, which no agent connected through MCP is given.
+//
+// This write has nothing of your own to match a second attempt against, so a retry of it is
+// safe only with WithIdempotencyKey.
+func (n *UserRequests) Reject(ctx context.Context, id int64, body *UserRequestsRejectBody, opts ...RequestOption) (*UserRequestsRejectResponse, error) {
+	if body == nil {
+		return nil, errNoBody
+	}
+
+	var out UserRequestsRejectResponse
+
+	if err := n.do(ctx, request{
+		method: http.MethodPost,
+		path:   fmt.Sprintf("/company/v3/user-requests/%d/reject", id),
+		body:   body,
+	}, &out, opts); err != nil {
+		return nil, err
+	}
+
+	return &out, nil
 }
 
 // Dismiss is POST /company/v3/users/dismiss.

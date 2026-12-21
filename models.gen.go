@@ -1792,37 +1792,39 @@ type UserFiltersUpsertResponse struct {
 	Data []UpsertOutcome `json:"data"`
 }
 
-// UserRequestsGetParams is the query of GET /company/v3/user-requests/{id}.
-type UserRequestsGetParams struct {
-	// Relations to load, comma-separated. Anything not named is absent from the answer rather than
-	// null.
-	// One of "content", "user", "author", "approvers".
-	Include []string `json:"include,omitzero"`
+// UserRequestsApproveBody is part of what POST /company/v3/user-requests/{id}/approve takes.
+type UserRequestsApproveBody struct {
+	// The approver the request waits on, by id. The key decides as them.
+	ApproverID int64 `json:"approver_id"`
+
+	// Their words with the decision, posted in the request's discussion as theirs.
+	Comment Opt[string] `json:"comment,omitzero"`
 }
 
-// UserRequestsGetResponse is part of what GET /company/v3/user-requests/{id} answers.
-type UserRequestsGetResponse struct {
+// UserRequestsApproveResponse is part of what POST /company/v3/user-requests/{id}/approve answers.
+type UserRequestsApproveResponse struct {
 	Data UserRequest `json:"data"`
 }
 
 // UserRequest is a shape the API names: every operation that answers one shares this type.
 type UserRequest struct {
-	ID        int64                 `json:"id"`
-	Type      string                `json:"type"`
-	Subtype   *string               `json:"subtype"`
-	Status    string                `json:"status"`
-	UserID    *int64                `json:"user_id"`
-	AuthorID  *int64                `json:"author_id"`
-	Period    UserRequestPeriod     `json:"period"`
-	Comment   *string               `json:"comment"`
-	Amount    *float64              `json:"amount"`
-	Currency  *string               `json:"currency"`
-	CreatedAt string                `json:"created_at"`
-	UpdatedAt string                `json:"updated_at"`
-	Content   map[string]any        `json:"content"`
-	User      *EmployeeShort        `json:"user"`
-	Author    *EmployeeShort        `json:"author"`
-	Approvers []UserRequestApprover `json:"approvers"`
+	ID                int64                 `json:"id"`
+	Type              string                `json:"type"`
+	Subtype           *string               `json:"subtype"`
+	Status            string                `json:"status"`
+	AwaitingSignature bool                  `json:"awaiting_signature"`
+	UserID            *int64                `json:"user_id"`
+	AuthorID          *int64                `json:"author_id"`
+	Period            UserRequestPeriod     `json:"period"`
+	Comment           *string               `json:"comment"`
+	Amount            *float64              `json:"amount"`
+	Currency          *string               `json:"currency"`
+	CreatedAt         string                `json:"created_at"`
+	UpdatedAt         string                `json:"updated_at"`
+	Content           map[string]any        `json:"content"`
+	User              *EmployeeShort        `json:"user"`
+	Author            *EmployeeShort        `json:"author"`
+	Approvers         []UserRequestApprover `json:"approvers"`
 }
 
 // UserRequestPeriod is a shape the API names: every operation that answers one shares this type.
@@ -1841,6 +1843,85 @@ type UserRequestApprover struct {
 	LastName   *string `json:"last_name"`
 	Status     string  `json:"status"`
 	DecidedAt  *string `json:"decided_at"`
+}
+
+// UserRequestsCancelBody is part of what POST /company/v3/user-requests/{id}/cancel takes.
+type UserRequestsCancelBody struct {
+	// Why, posted in the request's discussion as the employee's.
+	Comment Opt[string] `json:"comment,omitzero"`
+}
+
+// UserRequestsCancelResponse is part of what POST /company/v3/user-requests/{id}/cancel answers.
+type UserRequestsCancelResponse struct {
+	Data UserRequest `json:"data"`
+}
+
+// UserRequestsCreateBody is one of LeaveRequestInput.
+//
+// Which one is read off "type", so that field carries the value named beside each type
+// below rather than any of the values it accepts.
+type UserRequestsCreateBody interface {
+	isUserRequestsCreateBody()
+}
+
+func (LeaveRequestInput) isUserRequestsCreateBody() {}
+
+// LeaveRequestInput is a shape the API names: every operation that takes one shares this type.
+type LeaveRequestInput struct {
+	// The kind of request, and with it what else the body requires. Only `leave` is filed so far;
+	// another kind answers `422`.
+	// One of "leave", "work", "general", "finance".
+	Type string `json:"type"`
+
+	// The employee the leave is for, by id.
+	UserID int64 `json:"user_id"`
+
+	// The employee's reason, posted in the request's discussion as theirs.
+	Comment Opt[string] `json:"comment,omitzero"`
+
+	// Who decides, in order, for an employee whose approval route names no approver but them, or who
+	// has none. Ignored when the route names one.
+	ApproverIDs []int64 `json:"approver_ids,omitzero"`
+
+	// Files uploaded with `POST /company/v3/files` to attach, such as a sick note.
+	FileIDs []int64 `json:"file_ids,omitzero"`
+
+	// What kind of leave it is. `partial_day` takes hours off one worked day.
+	// One of "annual", "unpaid", "sick", "unpaid_sick", "maternity", "paternity", "special",
+	// "partial_day", "day_off", "compensatory", "personal", "emergency".
+	LeaveType string `json:"leave_type"`
+
+	// The days, up to two years apart and in any order. A `partial_day` takes exactly one.
+	Dates []string `json:"dates"`
+
+	// When the hours off begin, as a clock time `HH:MM:SS` read in `timezone`. For a `partial_day`
+	// only.
+	Start Opt[string] `json:"start,omitzero"`
+
+	// When the hours off end, as a clock time `HH:MM:SS` read in `timezone`. For a `partial_day`
+	// only.
+	End Opt[string] `json:"end,omitzero"`
+
+	// The fixed offset `start` and `end` are read in, such as `+05:00`. For a `partial_day` only.
+	Timezone Opt[string] `json:"timezone,omitzero"`
+}
+
+// UserRequestsCreateResponse is part of what POST /company/v3/user-requests answers.
+type UserRequestsCreateResponse struct {
+	Data UserRequest `json:"data"`
+}
+
+// UserRequestsGetParams is the query of GET /company/v3/user-requests/{id}.
+type UserRequestsGetParams struct {
+	// Relations to load, comma-separated. Anything not named is absent from the answer rather than
+	// null.
+	// One of "content", "user", "author", "approvers".
+	Include []string `json:"include,omitzero"`
+}
+
+// UserRequestsGetResponse is part of what GET /company/v3/user-requests/{id} answers.
+type UserRequestsGetResponse struct {
+	Data UserRequest `json:"data"`
 }
 
 // UserRequestsListParams is the query of GET /company/v3/user-requests.
@@ -1881,6 +1962,20 @@ type UserRequestsListResponse struct {
 	Data  []UserRequest `json:"data"`
 	Links PageLinks     `json:"links"`
 	Meta  PageMeta      `json:"meta"`
+}
+
+// UserRequestsRejectBody is part of what POST /company/v3/user-requests/{id}/reject takes.
+type UserRequestsRejectBody struct {
+	// The approver the request waits on, by id. The key decides as them.
+	ApproverID int64 `json:"approver_id"`
+
+	// Their reason, posted in the request's discussion as theirs.
+	Comment Opt[string] `json:"comment,omitzero"`
+}
+
+// UserRequestsRejectResponse is part of what POST /company/v3/user-requests/{id}/reject answers.
+type UserRequestsRejectResponse struct {
+	Data UserRequest `json:"data"`
 }
 
 // UsersDismissBody is part of what POST /company/v3/users/dismiss takes.
@@ -2204,7 +2299,8 @@ type WebhooksCreateBody struct {
 	// "task.reopened", "task.deleted", "checklist.created", "checklist.completed",
 	// "checklist.approved", "checklist.rejected", "checklist.deleted", "document.signed",
 	// "document.rejected", "document.revoked", "document.annulled", "payslip.approved",
-	// "payslip.deleted".
+	// "payslip.deleted", "user_request.created", "user_request.approved", "user_request.rejected",
+	// "user_request.cancelled".
 	Events []WebhooksEvent `json:"events"`
 
 	// Send deliveries with HTTP basic authentication. Not alongside `auth_token`.
@@ -2315,7 +2411,8 @@ type WebhooksUpdateBody struct {
 	// "task.reopened", "task.deleted", "checklist.created", "checklist.completed",
 	// "checklist.approved", "checklist.rejected", "checklist.deleted", "document.signed",
 	// "document.rejected", "document.revoked", "document.annulled", "payslip.approved",
-	// "payslip.deleted".
+	// "payslip.deleted", "user_request.created", "user_request.approved", "user_request.rejected",
+	// "user_request.cancelled".
 	Events []WebhooksEvent `json:"events"`
 
 	// Send deliveries with HTTP basic authentication. Not alongside `auth_token`.
@@ -2383,7 +2480,8 @@ type WebhooksDeliveriesListParams struct {
 	// "task.reopened", "task.deleted", "checklist.created", "checklist.completed",
 	// "checklist.approved", "checklist.rejected", "checklist.deleted", "document.signed",
 	// "document.rejected", "document.revoked", "document.annulled", "payslip.approved",
-	// "payslip.deleted".
+	// "payslip.deleted", "user_request.created", "user_request.approved", "user_request.rejected",
+	// "user_request.cancelled".
 	Events []WebhooksEvent `json:"events,omitzero"`
 
 	// Only deliveries that were accepted (`true`) or that were not (`false`).
