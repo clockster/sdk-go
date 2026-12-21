@@ -1,5 +1,50 @@
 # Changelog
 
+## 1.2.0
+
+### Changed in this package
+
+- New: `(*UserRequests).Approve`
+- New: `(*UserRequests).Cancel`
+- New: `(*UserRequests).Create`
+- New: `(*UserRequests).Reject`
+- New: `LeaveRequestInput`
+- New: `UserRequest.AwaitingSignature`
+- New: `UserRequestsApproveBody`
+- New: `UserRequestsApproveResponse`
+- New: `UserRequestsCancelBody`
+- New: `UserRequestsCancelResponse`
+- New: `UserRequestsCreateBody`
+- New: `UserRequestsCreateResponse`
+- New: `UserRequestsLeaveTypeAnnual`
+- New: `UserRequestsLeaveTypeCompensatory`
+- New: `UserRequestsLeaveTypeDayOff`
+- New: `UserRequestsLeaveTypeEmergency`
+- New: `UserRequestsLeaveTypeMaternity`
+- New: `UserRequestsLeaveTypePartialDay`
+- New: `UserRequestsLeaveTypePaternity`
+- New: `UserRequestsLeaveTypePersonal`
+- New: `UserRequestsLeaveTypeSick`
+- New: `UserRequestsLeaveTypeSpecial`
+- New: `UserRequestsLeaveTypeUnpaid`
+- New: `UserRequestsLeaveTypeUnpaidSick`
+- New: `UserRequestsLeaveTypeValues`
+- New: `UserRequestsRejectBody`
+- New: `UserRequestsRejectResponse`
+- New: `WebhooksEventUserRequestApproved`
+- New: `WebhooksEventUserRequestCancelled`
+- New: `WebhooksEventUserRequestCreated`
+- New: `WebhooksEventUserRequestRejected`
+
+### Changed in the API
+
+Reaches you whether or not you update this package.
+
+- Leave requests are written through the API now. `POST /user-requests` files one for an employee (`type: leave`, `user_id`, `leave_type`, `dates`) and needs `user-requests:write`, as does `POST /user-requests/{id}/cancel`. `POST /user-requests/{id}/approve` and `/reject` decide as the approver named in `approver_id`, whose turn it must be, and need the new `approvals:write` scope. All four take an `Idempotency-Key`, so a retry is answered as the first attempt was.
+- `GET /user-requests` and `GET /user-requests/{id}` answer `awaiting_signature`: true while the employee has yet to sign the statement the request produced, and nobody can decide until they do.
+- `POST /files` also takes a key holding `user-requests:write`; the file's id goes into `file_ids` when filing a request.
+- Webhooks have four new events, `user_request.created`, `user_request.approved`, `user_request.rejected` and `user_request.cancelled`, for requests of every kind however they were filed. `GET /webhooks/deliveries` filters by them, and its `events` now takes up to 35 values.
+
 ## 1.1.0
 
 ### Changed in this package
