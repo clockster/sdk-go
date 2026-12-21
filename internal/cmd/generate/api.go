@@ -38,8 +38,10 @@ type endpoint struct {
 
 	paramsType string
 	bodyType   string
-	formType   string
-	returns    string
+	// A body that is one of several shapes is an interface, passed as it is rather than behind a pointer.
+	bodyIface bool
+	formType  string
+	returns   string
 
 	// Set on a listing that pages on a cursor, which is what ListAll walks.
 	rowType     string
@@ -130,7 +132,9 @@ func (e *endpoint) declareBody(m *models) {
 	}
 
 	if held := e.spec.RequestBody.schema("application/json"); held != nil {
-		e.bodyType = m.typeOf(held, e.stem+"Body", sent).name
+		body := m.typeOf(held, e.stem+"Body", sent)
+		e.bodyType = body.name
+		e.bodyIface = body.kind == kindIface
 
 		return
 	}
@@ -242,6 +246,8 @@ func (e *endpoint) arguments() []string {
 	}
 
 	switch {
+	case e.bodyIface:
+		args = append(args, "body "+e.bodyType)
 	case e.bodyType != "":
 		args = append(args, "body *"+e.bodyType)
 	case e.formType != "":
