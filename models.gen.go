@@ -1255,6 +1255,14 @@ type WorkSchedule struct {
 	// How early a departure still counts as a full day, in seconds.
 	GraceEnd Opt[int64] `json:"grace_end,omitzero"`
 
+	// How long before the start a punch still belongs to the day, in seconds, whole hours only. Left
+	// out or null, the company setting applies.
+	BoundaryStart Opt[int64] `json:"boundary_start,omitzero"`
+
+	// How long after the end a punch still belongs to the day, in seconds, whole hours only. Left out
+	// or null, the company setting applies.
+	BoundaryEnd Opt[int64] `json:"boundary_end,omitzero"`
+
 	// Split the day into shifts instead of one span. Each carries its own clock times and may sit
 	// somewhere other than the day does.
 	Shifts []WorkScheduleShift `json:"shifts,omitzero"`
@@ -1311,6 +1319,10 @@ type FreeSchedule struct {
 
 	// How long the person is expected to work that day, in seconds.
 	TimePlanned Opt[int64] `json:"time_planned,omitzero"`
+
+	// How long after the end a punch still belongs to the day, in seconds, whole hours only. Left out
+	// or null, the company setting applies.
+	BoundaryEnd Opt[int64] `json:"boundary_end,omitzero"`
 }
 
 // LeaveSchedule is a shape the API names: every operation that takes one shares this type.
@@ -1347,23 +1359,25 @@ type SchedulesCreateResponse struct {
 
 // Schedule is a shape the API names: every operation that answers one shares this type.
 type Schedule struct {
-	ID           int64           `json:"id"`
-	Type         string          `json:"type"`
-	LeaveType    *string         `json:"leave_type"`
-	IsSplit      bool            `json:"is_split"`
-	Dates        []string        `json:"dates"`
-	Timezone     *string         `json:"timezone"`
-	Start        *string         `json:"start"`
-	End          *string         `json:"end"`
-	TimePlanned  int64           `json:"time_planned"`
-	BreakTime    int64           `json:"break_time"`
-	GraceStart   int64           `json:"grace_start"`
-	GraceEnd     int64           `json:"grace_end"`
-	LocationID   *int64          `json:"location_id"`
-	DepartmentID *int64          `json:"department_id"`
-	PositionID   *int64          `json:"position_id"`
-	Shifts       []ScheduleShift `json:"shifts"`
-	Users        []EmployeeRef   `json:"users"`
+	ID            int64           `json:"id"`
+	Type          string          `json:"type"`
+	LeaveType     *string         `json:"leave_type"`
+	IsSplit       bool            `json:"is_split"`
+	Dates         []string        `json:"dates"`
+	Timezone      *string         `json:"timezone"`
+	Start         *string         `json:"start"`
+	End           *string         `json:"end"`
+	TimePlanned   int64           `json:"time_planned"`
+	BreakTime     int64           `json:"break_time"`
+	GraceStart    int64           `json:"grace_start"`
+	GraceEnd      int64           `json:"grace_end"`
+	BoundaryStart int64           `json:"boundary_start"`
+	BoundaryEnd   int64           `json:"boundary_end"`
+	LocationID    *int64          `json:"location_id"`
+	DepartmentID  *int64          `json:"department_id"`
+	PositionID    *int64          `json:"position_id"`
+	Shifts        []ScheduleShift `json:"shifts"`
+	Users         []EmployeeRef   `json:"users"`
 }
 
 // ScheduleShift is a shape the API names: every operation that answers one shares this type.
